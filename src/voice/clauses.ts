@@ -1,0 +1,17 @@
+/**
+ * 台词里用 | 分隔的每一截是一段录音。只在组合太多时才拆（比如“这里有五个苹果，|又来了两个……”）；
+ * 太短的词单独配音会念不清楚，所以每截都要是完整的句子。
+ */
+export interface Clause { key: string; text: string; pause: number }
+
+const PAUSES: Record<string, number> = { '，': 0.04, '：': 0.2, '。': 0.22, '！': 0.18, '？': 0.25 }
+
+export const splitClauses = (line: string): Clause[] =>
+  line.split('|').filter(Boolean).map((text) => ({
+    key: text.replace(/[，：。！？]/g, ''),
+    text,
+    pause: PAUSES[text.slice(-1)] ?? 0.15,
+  }))
+
+/** 显示成文字或交给系统语音时用 */
+export const plainText = (line: string) => line.replaceAll('|', '')

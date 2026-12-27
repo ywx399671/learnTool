@@ -1,0 +1,32 @@
+[
+  [
+    { "emoji": "🍎", "name": "苹果" },
+    { "emoji": "🍌", "name": "香蕉" },
+    { "emoji": "🍇", "name": "葡萄" }
+  ],
+  [
+    { "emoji": "🐤", "name": "小鸡" },
+    { "emoji": "🐸", "name": "青蛙" },
+    { "emoji": "🐷", "name": "小猪" }
+  ],
+  [
+    { "emoji": "☀️", "name": "太阳" },
+    { "emoji": "🌙", "name": "月亮" },
+    { "emoji": "🌳", "name": "大树" }
+  ],
+  [
+    { "emoji": "⚽", "name": "足球" },
+    { "emoji": "🎁", "name": "礼物" },
+    { "emoji": "🎈", "name": "气球" }
+  ],
+  [
+    { "emoji": "🥕", "name": "胡萝卜" },
+    { "emoji": "🥚", "name": "鸡蛋" },
+    { "emoji": "🍞", "name": "面包" }
+  ],
+  [
+    { "emoji": "🌸", "name": "小花" },
+    { "emoji": "🍀", "name": "小草" },
+    { "emoji": "🍄", "name": "蘑菇" }
+  ]
+]

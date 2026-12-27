@@ -1,0 +1,161 @@
+import stickerList from '../data/stickers.json'
+
+export const GAME_IDS = ['count', 'shapes', 'listen', 'pattern'] as const
+export type GameId = (typeof GAME_IDS)[number]
+export type Level = 1 | 2 | 3 | 4
+export type AgeBand = '4-5' | '5-6'
+
+export const SESSION_OPTIONS = [10, 15, 20, 30, 0] as const // 0 = 不提醒
+export const REST_MS = 10 * 60_000
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
+
+export interface GameProgress {
+  level: Level
+  rightStreak: number
+  wrongStreak: number
+  rounds: number
+  questions: number
+  firstTry: number
+}
+
+export interface AppState {
+  version: 1
+  settings: {
+    ageBand: AgeBand
+    autoLevel: boolean
+    sessionMinutes: number
+    voice: boolean
+    sfx: boolean
+  }
+  games: Record<GameId, GameProgress>
+  stickers: Record<string, number>
+  usage: {
+    days: Record<string, number>
+    sessionSeconds: number
+    lastActiveAt: number
+    restUntil: number
+  }
+}
+
+export const startLevel = (band: AgeBand): Level => (band === '4-5' ? 1 : 3)
+
+const freshProgress = (level: Level): GameProgress => ({
+  level, rightStreak: 0, wrongStreak: 0, rounds: 0, questions: 0, firstTry: 0,
+})
+
+export function initialState(): AppState {
+  return {
+    version: 1,
+    settings: { ageBand: '4-5', autoLevel: true, sessionMinutes: 15, voice: true, sfx: true },
+    games: {
+      count: freshProgress(1), shapes: freshProgress(1), listen: freshProgress(1), pattern: freshProgress(1),
+    },
+    stickers: {},
+    usage: { days: {}, sessionSeconds: 0, lastActiveAt: 0, restUntil: 0 },
+  }
+}
+
+/** 连对 3 题升一级，连错 2 题降一级 */
+export function applyAnswer(p: GameProgress, firstTry: boolean, auto: boolean): GameProgress {
+  const next = {
+    ...p,
+    questions: p.questions + 1,
+    firstTry: p.firstTry + (firstTry ? 1 : 0),
+    rightStreak: firstTry ? p.rightStreak + 1 : 0,
+    wrongStreak: firstTry ? 0 : p.wrongStreak + 1,
+  }
+  if (next.rightStreak >= 3) {
+    next.rightStreak = 0
+    if (auto && next.level < 4) next.level = (next.level + 1) as Level
+  }
+  if (next.wrongStreak >= 2) {
+    next.wrongStreak = 0
+    if (auto && next.level > 1) next.level = (next.level - 1) as Level
+  }
+  return next
+}
+
+/** 先发没有的贴纸，集齐后才会重复 */
+export function chooseSticker(owned: Record<string, number>, random = Math.random): string {
+  const missing = stickerList.filter((s) => !owned[s.id])
+  const pool = missing.length ? missing : stickerList
+  return pool[Math.floor(random() * pool.length)].id
+}
+
+export const dayKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+export function addUsage(state: AppState, seconds: number, now: Date): AppState {
+  const { usage } = state
+  // 离开超过休息时长后，重新计时
+  const continued = now.getTime() - usage.lastActiveAt < REST_MS
+  const key = dayKey(now)
+  const days = { ...usage.days, [key]: (usage.days[key] ?? 0) + seconds }
+  for (const old of Object.keys(days).sort().slice(0, -60)) delete days[old]
+  return {
+    ...state,
+    usage: {
+      ...usage,
+      days,
+      sessionSeconds: (continued ? usage.sessionSeconds : 0) + seconds,
+      lastActiveAt: now.getTime(),
+    },
+  }
+}
+
+export function restRemaining(state: AppState, now: number): number {
+  const left = state.usage.restUntil - now
+  // 系统时间被改动时不要把孩子锁在休息页
+  return left > 0 && left <= REST_MS ? left : 0
+}
+
+export const sessionIsOver = (state: AppState, now: number) =>
+  state.settings.sessionMinutes > 0 &&
+  now - state.usage.lastActiveAt < REST_MS &&
+  state.usage.sessionSeconds >= state.settings.sessionMinutes * 60
+
+type Raw = Record<string, unknown>
+const obj = (v: unknown): Raw => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : {})
+const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0)
+const flag = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback)
+
+export const looksLikeBackup = (raw: unknown) => {
+  const r = obj(raw)
+  return r.version === 1 && 'settings' in r && 'games' in r && 'stickers' in r
+}
+
+/** 读取存档或导入文件时，逐项校验，坏数据回到默认值 */
+export function normalize(raw: unknown): AppState {
+  const base = initialState()
+  const r = obj(raw)
+  const s = obj(r.settings)
+  const minutes = s.sessionMinutes as number
+  base.settings = {
+    ageBand: s.ageBand === '5-6' ? '5-6' : '4-5',
+    autoLevel: flag(s.autoLevel, true),
+    sessionMinutes: (SESSION_OPTIONS as readonly number[]).includes(minutes) ? minutes : 15,
+    voice: flag(s.voice, true),
+    sfx: flag(s.sfx, true),
+  }
+  for (const id of GAME_IDS) {
+    const g = obj(obj(r.games)[id])
+    const questions = count(g.questions)
+    const level = count(g.level)
+    base.games[id] = {
+      level: level >= 1 && level <= 4 ? (level as Level) : startLevel(base.settings.ageBand),
+      rightStreak: Math.min(count(g.rightStreak), 2),
+      wrongStreak: Math.min(count(g.wrongStreak), 1),
+      rounds: count(g.rounds),
+      questions,
+      firstTry: Math.min(count(g.firstTry), questions),
+    }
+  }
+  const stickers = obj(r.stickers)
+  for (const { id } of stickerList) if (count(stickers[id])) base.stickers[id] = count(stickers[id])
+  const u = obj(r.usage)
+  for (const [k, v] of Object.entries(obj(u.days))) if (DAY_KEY.test(k) && count(v)) base.usage.days[k] = count(v)
+  base.usage.sessionSeconds = count(u.sessionSeconds)
+  base.usage.lastActiveAt = count(u.lastActiveAt)
+  base.usage.restUntil = count(u.restUntil)
+  return base
+}

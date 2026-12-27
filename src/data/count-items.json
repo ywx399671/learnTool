@@ -1,0 +1,10 @@
+[
+  { "emoji": "🍎", "name": "苹果", "measure": "个", "gone": "吃掉了" },
+  { "emoji": "🍓", "name": "草莓", "measure": "个", "gone": "吃掉了" },
+  { "emoji": "🍪", "name": "饼干", "measure": "块", "gone": "吃掉了" },
+  { "emoji": "🐟", "name": "小鱼", "measure": "条", "gone": "游走了" },
+  { "emoji": "🐤", "name": "小鸡", "measure": "只", "gone": "跑走了" },
+  { "emoji": "🦋", "name": "蝴蝶", "measure": "只", "gone": "飞走了" },
+  { "emoji": "🚗", "name": "小汽车", "measure": "辆", "gone": "开走了" },
+  { "emoji": "🌻", "name": "向日葵", "measure": "朵", "gone": "摘走了" }
+]

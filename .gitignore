@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+release
+tools/voice/models
+tools/voice/wav
+tools/voice/doubao-key.txt
+tools/voice/azure-key.txt
