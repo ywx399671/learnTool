@@ -34,5 +34,22 @@
   { "word": "闹钟", "emoji": "⏰", "group": "用品" },
   { "word": "衣服", "emoji": "👕", "group": "用品" },
   { "word": "足球", "emoji": "⚽", "group": "用品" },
-  { "word": "钥匙", "emoji": "🔑", "group": "用品" }
+  { "word": "钥匙", "emoji": "🔑", "group": "用品" },
+  { "word": "蛋糕", "emoji": "🎂", "group": "吃的" },
+  { "word": "冰淇淋", "emoji": "🍦", "group": "吃的" },
+  { "word": "饼干", "emoji": "🍪", "group": "吃的" },
+  { "word": "狮子", "emoji": "🦁", "group": "动物" },
+  { "word": "熊猫", "emoji": "🐼", "group": "动物" },
+  { "word": "狐狸", "emoji": "🦊", "group": "动物" },
+  { "word": "企鹅", "emoji": "🐧", "group": "动物" },
+  { "word": "乌龟", "emoji": "🐢", "group": "动物" },
+  { "word": "蜜蜂", "emoji": "🐝", "group": "动物" },
+  { "word": "蝴蝶", "emoji": "🦋", "group": "动物" },
+  { "word": "螃蟹", "emoji": "🦀", "group": "动物" },
+  { "word": "蜗牛", "emoji": "🐌", "group": "动物" },
+  { "word": "大鲸鱼", "emoji": "🐳", "group": "动物" },
+  { "word": "火箭", "emoji": "🚀", "group": "交通" },
+  { "word": "礼物", "emoji": "🎁", "group": "用品" },
+  { "word": "气球", "emoji": "🎈", "group": "用品" },
+  { "word": "皇冠", "emoji": "👑", "group": "用品" }
 ]

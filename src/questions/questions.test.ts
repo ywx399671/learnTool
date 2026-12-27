@@ -1,20 +1,29 @@
 import { describe, expect, it } from 'vitest'
+import english from '../data/english.json'
+import magic from '../data/magic.json'
 import poems from '../data/poems.json'
+import stories from '../data/stories.json'
 import { pictureUrl } from '../ui/Picture'
 import type { Level } from '../lib/state'
 import { allLines } from '../voice/all-lines'
 import { splitClauses } from '../voice/clauses'
 import { makeBond } from './bond'
+import { makeCompare } from './compare'
 import { countHint, countPraise, countPrompt, countReveal, makeCount, makeSum } from './count'
-import { makeColors, makeLetters, makeSentences, makeWords } from './english'
+import { makeColors, makeLetters, makeSentences, makeSizes, makeSpell, makeWords } from './english'
+import { GONE_ASK, GONE_HINT, GONE_LOOK, gonePraise, goneReveal, makeGone } from './gone'
 import { makeHanzi } from './hanzi'
 import { listenHint, listenPraise, listenPrompt, listenReveal, makeListen } from './listen'
+import { makeLine } from './line'
+import { makeMagic } from './magic'
 import { makeMatrix } from './matrix'
 import { makeOdd } from './odd'
+import { makePath, move, PATH_KEY_PROMPT, PATH_PROMPT, shortest } from './path'
 import { makePattern, patternHint, patternPraise, patternPrompt, patternReveal } from './pattern'
 import type { Face, PickQuestion } from './pick'
 import { makePoemRound, poemsFor } from './poem'
 import { fits, makeShapes } from './shapes'
+import { makeStoryRound } from './story'
 import { countSolutions, makeSudoku } from './sudoku'
 
 const LEVELS: Level[] = [1, 2, 3, 4]
@@ -25,7 +34,7 @@ const known = new Set(allLines().flatMap(splitClauses).map((c) => c.key))
 const spoken = (...lines: string[]) => {
   for (const line of lines) for (const c of splitClauses(line)) if (!known.has(c.key)) throw new Error(`配音清单里没有：${c.key}`)
 }
-const pictures = (f: Face) => (f.kind === 'picture' || f.kind === 'group' || f.kind === 'place' ? [f.emoji] : f.kind === 'pair' ? f.emojis : [])
+const pictures = (f: Face) => (f.kind === 'picture' || f.kind === 'group' || f.kind === 'place' || f.kind === 'sized' || f.kind === 'spot' || f.kind === 'heap' ? [f.emoji] : f.kind === 'pair' ? f.emojis : [])
 
 function checkPick(q: PickQuestion) {
   const ids = q.choices.map((c) => c.id)
@@ -34,6 +43,7 @@ function checkPick(q: PickQuestion) {
   expect(new Set(q.choices.map((c) => JSON.stringify(c.face))).size).toBe(ids.length)
   spoken(q.prompt, q.praise, q.reveal, ...q.choices.flatMap((c) => [c.hint, c.listen ?? '']))
   for (const c of q.choices) for (const e of pictures(c.face)) expect(pictureUrl(e), e).toBeTruthy()
+  if (q.stage && 'emoji' in q.stage) expect(pictureUrl(q.stage.emoji), q.stage.emoji).toBeTruthy()
 }
 
 describe.each(LEVELS)('第 %i 级', (level) => {
@@ -85,7 +95,7 @@ describe.each(LEVELS)('第 %i 级', (level) => {
   }))
 
   it('选择类游戏：答案唯一、图片齐全、台词都有配音', () => many(() => {
-    for (const make of [makeOdd, makeWords, makeColors, makeBond, makeMatrix, makeHanzi, makeLetters, makeSentences]) checkPick(make(level))
+    for (const make of [makeOdd, makeWords, makeColors, makeBond, makeMatrix, makeHanzi, makeLetters, makeSentences, makeCompare, makeSizes, makeLine, makeMagic, makeSpell]) checkPick(make(level))
   }))
 
   it('找不同：只有一个和别的不同类', () => many(() => {
@@ -112,6 +122,56 @@ describe.each(LEVELS)('第 %i 级', (level) => {
     })
   }))
 
+  it('比一比：数量各不相同，答案是最多或最少的一堆', () => many(() => {
+    const q = makeCompare(level)
+    if (level > 2) return
+    const amounts = q.choices.map((c) => (c.face.kind === 'heap' ? c.face.n : 0))
+    expect(Math.min(...amounts)).toBeGreaterThan(0)
+    expect(Number(q.answer)).toBe(q.prompt.includes('最多') ? Math.max(...amounts) : Math.min(...amounts))
+  }))
+
+  it('谁不见了：少的正好是答案，其他选项都没出现过', () => many(() => {
+    const q = makeGone(level)
+    expect(q.shown).toHaveLength(level + 2)
+    expect([...q.left, q.answer].map((w) => w.word).sort()).toEqual(q.shown.map((w) => w.word).sort())
+    expect(q.choices.filter((w) => q.shown.includes(w))).toEqual([q.answer])
+    spoken(GONE_LOOK, GONE_ASK, GONE_HINT, gonePraise(q), goneReveal(q))
+  }))
+
+  it('数字火车：每节变化一样，只有答案能放进去', () => many(() => {
+    const q = makeLine(level)
+    if (q.stage?.kind !== 'numbers') throw new Error('没有火车')
+    const cars = q.stage.cells.map((n) => n ?? Number(q.answer))
+    const step = cars[1] - cars[0]
+    cars.forEach((n, i) => expect(n).toBe(cars[0] + step * i))
+    expect(Math.min(...cars, ...q.choices.map((c) => Number(c.id)))).toBeGreaterThan(0)
+    expect(q.choices).toHaveLength(level === 1 ? 3 : 4)
+  }))
+
+  it('箭头指路：给出的走法能走到，而且是最短的', () => many(() => {
+    const q = makePath(level)
+    let at = q.start
+    const been = [at]
+    for (const dir of q.best) {
+      const next = move(q, at, dir)
+      if (next === null) throw new Error('走不过去')
+      at = next
+      been.push(at)
+    }
+    expect(at).toBe(q.goal)
+    expect(been.indexOf(q.goal)).toBe(been.length - 1)
+    if (q.key === undefined) expect(shortest(q, q.start, q.goal)).toHaveLength(q.best.length)
+    else expect(been).toContain(q.key)
+    expect(new Set([q.start, q.goal, ...(q.key === undefined ? [] : [q.key]), ...q.trees]).size).toBe(q.trees.length + (q.key === undefined ? 2 : 3))
+    spoken(q.key === undefined ? PATH_PROMPT : PATH_KEY_PROMPT)
+  }))
+
+  it('大小形状：不会同时出现红色和绿色', () => many(() => {
+    const colors = new Set(makeSizes(level).choices.flatMap((c) => (c.face.kind === 'shape' ? [c.face.hex] : [])))
+    const hex = (en: string) => english.colors.find((c) => c.en === en)!.hex
+    expect(colors.has(hex('red')) && colors.has(hex('green'))).toBe(false)
+  }))
+
   it('图案数独：横竖不重复，只有一种填法', () => { for (let i = 0; i < 60; i++) {
     const q = makeSudoku(level)
     const lines = Array.from({ length: q.size }, (_, r) => [
@@ -125,9 +185,9 @@ describe.each(LEVELS)('第 %i 级', (level) => {
 })
 
 describe('古诗', () => {
-  it('两个年龄各 6 首，每首 4 句，图片齐全', () => {
-    expect(poemsFor(5)).toHaveLength(6)
-    expect(poemsFor(6)).toHaveLength(6)
+  it('两个年龄各 10 首，每首 4 句，图片齐全', () => {
+    expect(poemsFor(5)).toHaveLength(10)
+    expect(poemsFor(6)).toHaveLength(10)
     for (const p of poems) {
       expect(p.lines).toHaveLength(4)
       expect(p.asks).toHaveLength(p.age === 5 ? 2 : 1)
@@ -135,11 +195,39 @@ describe('古诗', () => {
     }
   })
   it('一关一首诗：先读再练，按顺序换诗', () => many(() => {
-    for (const age of [5, 6]) for (let rounds = 0; rounds < 7; rounds++) {
+    for (const age of [5, 6]) for (let rounds = 0; rounds < 11; rounds++) {
       const round = makePoemRound(age, rounds)
       expect(round.map((q) => q.kind)).toEqual(age === 5 ? ['read', 'pick', 'pick', 'pick', 'pick'] : ['read', 'pick', 'pick', 'pick', 'order'])
-      expect(round[0].key).toBe(`${poemsFor(age)[rounds % 6].id}-read`)
+      expect(round[0].key).toBe(`${poemsFor(age)[rounds % 10].id}-read`)
       for (const q of round) if (q.kind === 'pick') checkPick(q)
     }
   }))
+})
+
+describe('听故事', () => {
+  it('每个故事 5 段、4 道题，图片齐全，答案就在那一段的画面里', () => {
+    for (const s of stories) {
+      expect(s.pages).toHaveLength(5)
+      expect(s.asks).toHaveLength(4)
+      for (const p of s.pages) expect(new Set(p.pics).size).toBe(p.pics.length)
+      for (const e of [...s.pages.flatMap((p) => p.pics), ...s.asks.flatMap((a) => [a.answer, ...a.others])]) expect(pictureUrl(e), e).toBeTruthy()
+      for (const a of s.asks) expect(s.pages[a.page].pics, a.text).toContain(a.answer)
+    }
+  })
+  it('一关一个故事，按顺序换', () => many(() => {
+    for (let rounds = 0; rounds < 9; rounds++) {
+      const round = makeStoryRound(rounds)
+      expect(round.map((q) => q.kind)).toEqual(['read', 'pick', 'pick', 'pick', 'pick'])
+      expect(round[0].key).toBe(`${stories[rounds % stories.length].id}-read`)
+      for (const q of round) if (q.kind === 'pick') checkPick(q)
+    }
+  }))
+})
+
+describe('汉字魔法', () => {
+  it('同一个字只在一组反义词里，合成的字不重复', () => {
+    const chars = magic.opposites.flat().map(([c]) => c)
+    expect(new Set(chars).size).toBe(chars.length)
+    expect(new Set(magic.builds.map((b) => b.char)).size).toBe(magic.builds.length)
+  })
 })

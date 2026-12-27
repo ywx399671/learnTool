@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import hanzi from '../data/hanzi.json'
+import magic from '../data/magic.json'
 import poems from '../data/poems.json'
 import stickers from '../data/stickers.json'
 import words from '../data/words.json'
@@ -15,7 +16,7 @@ const missing = (texts: string[], has: string) => {
 }
 
 it('古诗、认字和词语用到的字，楷体里都有', () => {
-  const texts = [...poems.flatMap((p) => [p.title, p.author, ...p.lines]), JSON.stringify(hanzi), ...words.map((w) => w.word)]
+  const texts = [...poems.flatMap((p) => [p.title, p.author, ...p.lines]), JSON.stringify(hanzi), JSON.stringify(magic), ...words.map((w) => w.word)]
   expect(missing(texts, coverage.kai)).toEqual([])
 })
 

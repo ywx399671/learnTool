@@ -32,7 +32,24 @@
     { "zh": "铅笔", "en": "pencil", "one": "a pencil", "many": "pencils" },
     { "zh": "闹钟", "en": "clock", "one": "a clock", "many": "clocks" },
     { "zh": "足球", "en": "ball", "one": "a ball", "many": "balls" },
-    { "zh": "钥匙", "en": "key", "one": "a key", "many": "keys" }
+    { "zh": "钥匙", "en": "key", "one": "a key", "many": "keys" },
+    { "zh": "蛋糕", "en": "cake", "one": "a cake", "many": "cakes" },
+    { "zh": "冰淇淋", "en": "ice cream", "one": "an ice cream", "many": "ice creams" },
+    { "zh": "饼干", "en": "cookie", "one": "a cookie", "many": "cookies" },
+    { "zh": "狮子", "en": "lion", "one": "a lion", "many": "lions" },
+    { "zh": "熊猫", "en": "panda", "one": "a panda", "many": "pandas" },
+    { "zh": "狐狸", "en": "fox", "one": "a fox", "many": "foxes" },
+    { "zh": "企鹅", "en": "penguin", "one": "a penguin", "many": "penguins" },
+    { "zh": "乌龟", "en": "turtle", "one": "a turtle", "many": "turtles" },
+    { "zh": "蜜蜂", "en": "bee", "one": "a bee", "many": "bees" },
+    { "zh": "蝴蝶", "en": "butterfly", "one": "a butterfly", "many": "butterflies" },
+    { "zh": "螃蟹", "en": "crab", "one": "a crab", "many": "crabs" },
+    { "zh": "蜗牛", "en": "snail", "one": "a snail", "many": "snails" },
+    { "zh": "大鲸鱼", "en": "whale", "one": "a whale", "many": "whales" },
+    { "zh": "火箭", "en": "rocket", "one": "a rocket", "many": "rockets" },
+    { "zh": "礼物", "en": "gift", "one": "a gift", "many": "gifts" },
+    { "zh": "气球", "en": "balloon", "one": "a balloon", "many": "balloons" },
+    { "zh": "皇冠", "en": "crown", "one": "a crown", "many": "crowns" }
   ],
   "colors": [
     { "en": "red", "zh": "红色", "hex": "#E5432F" },
@@ -50,5 +67,18 @@
   "phonics": ["apple", "banana", "cat", "dog", "egg", "fish", "key", "monkey", "pig", "rabbit", "sun", "tiger", "umbrella", "watermelon"],
   "hiders": ["cat", "dog", "rabbit", "frog"],
   "places": ["on", "under", "next to", "behind"],
-  "lookalikes": ["AHNMKVW", "BDPRE", "CGOQ", "EFLIT", "SZXY", "UVWJ"]
+  "lookalikes": ["AHNMKVW", "BDPRE", "CGOQ", "EFLIT", "SZXY", "UVWJ"],
+  "sized": ["cat", "dog", "rabbit", "elephant", "fish", "star"],
+  "shapes": ["circle", "square", "triangle", "star"],
+  "shapeColors": ["red", "yellow", "blue", "green"],
+  "spell": {
+    "first": ["cat", "dog", "pig", "sun", "bus", "fox", "bee", "key", "egg", "fish", "car", "moon", "book", "ball", "tree", "star"],
+    "last": ["cat", "dog", "pig", "sun", "bus", "fox", "frog", "crab", "book", "moon", "ship", "car"],
+    "middle": ["cat", "dog", "pig", "sun", "bus", "fox", "fish", "ship", "frog", "crab"]
+  },
+  "alike": {
+    "cat": ["car", "bat", "cut"], "dog": ["dig", "log", "dot"], "pig": ["big", "pin", "peg"], "sun": ["son", "run", "sit"], "bus": ["bug", "but", "bed"],
+    "fox": ["box", "fix", "fog"], "fish": ["dish", "wish", "first"], "ship": ["shop", "chip", "sheep"], "frog": ["from", "flag", "fog"], "crab": ["cab", "crib", "grab"],
+    "bee": ["see", "beef", "boy"], "book": ["look", "boot", "cook"], "ball": ["bell", "tall", "bull"], "star": ["stop", "tar", "stay"], "tree": ["three", "free", "true"], "moon": ["noon", "mop", "soon"]
+  }
 }

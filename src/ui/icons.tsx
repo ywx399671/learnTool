@@ -15,6 +15,12 @@ export const AgainIcon = () => (
 export const SoundIcon = () => (
   <svg {...box}><path d="M6 18h8l11-9v30l-11-9H6z" fill="currentColor" /><path {...line} strokeWidth={4} d="M32 17q5 7 0 14M37 11q10 13 0 26" /></svg>
 )
+export const ArrowIcon = ({ turn }: { turn: number }) => (
+  <svg {...box}><path {...line} strokeWidth={7} transform={`rotate(${turn} 24 24)`} d="M9 24h29M26 11l13 13-13 13" /></svg>
+)
+export const EraseIcon = () => (
+  <svg {...box}><path {...line} d="M17 10h22a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H17L5 24zM22 18l12 12M34 18 22 30" /></svg>
+)
 export const BookIcon = () => (
   <svg {...box}><path {...line} strokeWidth={4} d="M24 12C18 8 11 8 6 10v28c5-2 12-2 18 2 6-4 13-4 18-2V10c-5-2-12-2-18 2zv28" /></svg>
 )

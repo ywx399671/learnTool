@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import goals from '../data/goals.json'
 import { AGES, COURSES, GAMES } from '../games'
 import { installUpdate, IS_SINGLE_FILE, usePwaStatus } from '../lib/pwa'
 import { unlockAudio } from '../lib/audio'
@@ -123,6 +124,21 @@ export function ParentScreen({ onBack, onInstall }: { onBack: () => void; onInst
             })))}
           </tbody>
         </table>
+      </section>
+
+      <section className="panel">
+        <h2>每个游戏练什么</h2>
+        <p>屏幕上玩过的，平时再动手玩一玩，效果更好。点年龄展开。</p>
+        {AGES.map((age) => (
+          <details key={age} className="goals">
+            <summary>{age} 岁</summary>
+            <dl>
+              {COURSES[age].flatMap((subject) => subject.games.map((id) => (
+                <div key={id}><dt>{GAMES[id].name}<small>{subject.name}</small></dt><dd>{goals[id].skill}<small>平时这样玩：{goals[id].home}</small></dd></div>
+              )))}
+            </dl>
+          </details>
+        ))}
       </section>
 
       <section className="panel">

@@ -52,5 +52,49 @@
     "asks": [{ "text": "在柳树上唱歌的，是谁？", "answer": "bird", "others": ["🐵", "🐸"], "line": 0 }] },
   { "id": "cunju", "age": 6, "title": "村居", "author": "清，高鼎", "lines": ["草长莺飞二月天，", "拂堤杨柳醉春烟。", "儿童散学归来早，", "忙趁东风放纸鸢。"],
     "meaning": "春天来了，小草长高了，孩子们放学回来，赶快去放风筝。", "scene": ["🌳", "kite", "house"],
-    "asks": [{ "text": "放学以后，孩子们在玩什么？", "answer": "kite", "others": ["⚽", "🚲"], "line": 3 }] }
+    "asks": [{ "text": "放学以后，孩子们在玩什么？", "answer": "kite", "others": ["⚽", "🚲"], "line": 3 }] },
+  { "id": "feng", "age": 5, "title": "风", "author": "唐，李峤", "lines": ["解落三秋叶，", "能开二月花。", "过江千尺浪，", "入竹万竿斜。"],
+    "meaning": "这首诗说的是风。风能吹落秋天的树叶，能吹开春天的花，还能吹起大大的浪。", "scene": ["leaf", "🌸", "river"],
+    "asks": [
+      { "text": "秋天的风，把什么吹落了？", "answer": "leaf", "others": ["⭐", "🍎"], "line": 0 },
+      { "text": "春天的风，把什么吹开了？", "answer": "🌸", "others": ["🍄", "boat"], "line": 1 }
+    ] },
+  { "id": "langyue", "age": 5, "title": "古朗月行", "author": "唐，李白", "lines": ["小时不识月，", "呼作白玉盘。", "又疑瑶台镜，", "飞在青云端。"],
+    "meaning": "小时候不认识月亮，把它叫作白白的大盘子，还以为是天上的镜子。", "scene": ["🌙", "plate", "house"],
+    "asks": [
+      { "text": "诗人小时候，不认识天上的什么？", "answer": "🌙", "others": ["☀️", "🌈"], "line": 0 },
+      { "text": "诗人把月亮叫作什么？", "answer": "plate", "others": ["⚽", "🎈"], "line": 1 }
+    ] },
+  { "id": "chishang", "age": 5, "title": "池上", "author": "唐，白居易", "lines": ["小娃撑小艇，", "偷采白莲回。", "不解藏踪迹，", "浮萍一道开。"],
+    "meaning": "一个小娃娃划着小船，偷偷采了白莲花回来。他不会藏，水面上留下了一条长长的路。", "scene": ["boat", "lotus", "river"],
+    "asks": [
+      { "text": "小娃娃划着什么？", "answer": "boat", "others": ["🚗", "✈️"], "line": 0 },
+      { "text": "他偷偷采了什么花？", "answer": "lotus", "others": ["🌻", "🌸"], "line": 1 }
+    ] },
+  { "id": "meihua", "age": 5, "title": "梅花", "author": "宋，王安石", "lines": ["墙角数枝梅，", "凌寒独自开。", "遥知不是雪，", "为有暗香来。"],
+    "meaning": "墙角的梅花，在很冷的冬天开了。远远看去白白的，像雪一样，可是它有香味。", "scene": ["plum", "snow", "house"],
+    "asks": [
+      { "text": "墙角开着什么花？", "answer": "plum", "others": ["🌻", "lotus"], "line": 0 },
+      { "text": "梅花白白的，远远看去像什么？", "answer": "snow", "others": ["☀️", "leaf"], "line": 2 }
+    ] },
+  { "id": "guyuancao", "age": 6, "title": "赋得古原草送别", "author": "唐，白居易", "lines": ["离离原上草，", "一岁一枯荣。", "野火烧不尽，", "春风吹又生。"],
+    "meaning": "草原上的草，每年黄了又绿。大火也烧不完，春风一吹，又长出来了。", "scene": ["grass", "🌸", "grass"],
+    "asks": [
+      { "text": "大火烧不完，春天又长出来的，是什么？", "answer": "grass", "others": ["🍄", "🌻"], "line": 3 }
+    ] },
+  { "id": "xiaochi", "age": 6, "title": "小池", "author": "宋，杨万里", "lines": ["泉眼无声惜细流，", "树阴照水爱晴柔。", "小荷才露尖尖角，", "早有蜻蜓立上头。"],
+    "meaning": "小小的池塘里，荷叶刚刚露出尖尖的角，就有一只蜻蜓停在上面了。", "scene": ["lotus", "dragonfly", "river"],
+    "asks": [
+      { "text": "谁停在小荷叶的尖尖上？", "answer": "dragonfly", "others": ["🐝", "🐸"], "line": 3 }
+    ] },
+  { "id": "suojian", "age": 6, "title": "所见", "author": "清，袁枚", "lines": ["牧童骑黄牛，", "歌声振林樾。", "意欲捕鸣蝉，", "忽然闭口立。"],
+    "meaning": "放牛的孩子骑在黄牛背上唱歌。他想捉树上的知了，就突然不唱了，静静地站着。", "scene": ["cow", "cicada", "🌳"],
+    "asks": [
+      { "text": "放牛的孩子，想要捉什么？", "answer": "cicada", "others": ["🦋", "dragonfly"], "line": 2 }
+    ] },
+  { "id": "yongliu", "age": 6, "title": "咏柳", "author": "唐，贺知章", "lines": ["碧玉妆成一树高，", "万条垂下绿丝绦。", "不知细叶谁裁出，", "二月春风似剪刀。"],
+    "meaning": "高高的柳树，垂下好多绿绿的枝条。细细的叶子是谁剪出来的呢？是春风呀。", "scene": ["willow", "bird", "🌸"],
+    "asks": [
+      { "text": "诗里说的，是哪一种树？", "answer": "willow", "others": ["🌳", "plum"], "line": 1 }
+    ] }
 ]

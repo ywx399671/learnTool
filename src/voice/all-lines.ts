@@ -7,6 +7,12 @@ import { numeral } from '../lib/chinese'
 import { countHint, countPraise, countPrompt, countReveal, type CountItem, type CountQuestion } from '../questions/count'
 import { listenHint, listenPraise, listenPrompt, listenReveal } from '../questions/listen'
 import { patternHint, patternPraise, patternPrompt, patternReveal } from '../questions/pattern'
+import { compareLines } from '../questions/compare'
+import { goneLines } from '../questions/gone'
+import { lineLines } from '../questions/line'
+import { magicLines } from '../questions/magic'
+import { pathLines } from '../questions/path'
+import { storyLines } from '../questions/story'
 import { bondLines } from '../questions/bond'
 import { englishLines } from '../questions/english'
 import { hanziLines } from '../questions/hanzi'
@@ -53,6 +59,7 @@ export function allLines(): string[] {
   for (const color of shapeData.colors) for (const shape of shapeData.shapes) out.push(binLine({ id: 0, color, shape }), shapesReveal({ id: 0, color, shape }))
 
   out.push(...oddLines(), ...bondLines(), ...matrixLines(), ...hanziLines(), ...englishLines(), ...poemLines(), ...sudokuLines())
+  out.push(...compareLines(), ...goneLines(), ...storyLines(), ...lineLines(), ...pathLines(), ...magicLines())
 
   for (const s of stickers) out.push(stickerName(s.name), stickerLine(s.name))
   return [...new Set(out)]

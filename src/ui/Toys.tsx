@@ -111,6 +111,56 @@ const ART: Record<GameId, ReactNode> = {
     <path d="M94 80h58a18 18 0 0 1 18 18v10a18 18 0 0 1-18 18h-4v14l-18-14H94a18 18 0 0 1-18-18V98a18 18 0 0 1 18-18z" fill={C.blue} />
     <text x="123" y="117" textAnchor="middle" fontSize="36" fill="#fff">Hi!</text>
   </>,
+  compare: <>
+    <path d="M90 22v96" stroke={C.woodDeep} strokeWidth="11" strokeLinecap="round" /><path d="M54 132h72q-6-18-36-18t-36 18z" fill={C.woodDeep} stroke={C.woodDeep} strokeWidth="6" strokeLinejoin="round" />
+    <path d="M28 54L152 30" stroke={C.wood} strokeWidth="10" strokeLinecap="round" /><circle cx="90" cy="42" r="9" fill={C.red} />
+    <path d="M30 56L10 88M30 56l22 32M150 32l-20 32M150 32l22 32" stroke={C.ink} strokeWidth="4" strokeLinecap="round" />
+    <circle cx="18" cy="76" r="11" fill={C.red} /><circle cx="43" cy="76" r="11" fill={C.red} /><circle cx="30" cy="59" r="11" fill={C.red} /><circle cx="151" cy="52" r="11" fill={C.red} />
+    <path d="M0 86h62q-6 22-31 22T0 86zM120 62h60q-6 22-30 22t-30-22z" fill={C.blue} />
+  </>,
+  gone: <>
+    <rect x="14" y="8" width="152" height="126" rx="10" fill={C.ink} /><ellipse cx="90" cy="122" rx="62" ry="12" fill="#3B5580" />
+    <text x="90" y="104" textAnchor="middle" fontSize="80" fill={C.yellow}>?</text>
+    <path d="M14 20h46q2 62-34 84l-2 26H14zM166 20h-46q-2 62 34 84l2 26h10z" fill={C.red} /><path d="M30 24v66M150 24v66" stroke={C.redDeep} strokeWidth="7" strokeLinecap="round" />
+    <rect x="6" y="4" width="168" height="20" rx="10" fill={C.redDeep} />
+  </>,
+  story: <>
+    <path d="M90 38C70 22 34 22 10 32v88c26-10 60-8 80 6 20-14 54-16 80-6V32c-24-10-60-10-80 6z" fill={C.blueDeep} stroke={C.blueDeep} strokeWidth="8" strokeLinejoin="round" />
+    <path d="M90 36C72 22 40 20 18 28v82c26-8 54-6 72 6zM90 36c18-14 50-16 72-8v82c-26-8-54-6-72 6z" fill="#fff" /><path d="M90 36v80" stroke="#C9D8E6" strokeWidth="5" />
+    <Star x={54} y={62} r={19} fill={C.yellow} /><path d="M36 94h34M108 54h38M108 72h38M108 90h26" stroke="#9FB4D0" strokeWidth="7" strokeLinecap="round" />
+  </>,
+  sizes: <>
+    <rect x="10" y="22" width="78" height="78" rx="12" fill={C.blue} /><circle cx="118" cy="92" r="42" fill={C.red} />
+    <Star x={140} y={34} r={26} fill={C.yellow} /><Triangle x={40} y={121} /><circle cx="70" cy="122" r="11" fill={C.red} />
+  </>,
+  line: <>
+    <path d="M4 126h172" stroke={C.ink} strokeWidth="6" strokeLinecap="round" />
+    {[[C.red, 6, '1'], [C.yellow, 64, '2'], [C.blue, 122, '3']].map(([f, x, t]) => (
+      <g key={t}>
+        <rect x={Number(x)} y="38" width="52" height="66" rx="9" fill={String(f)} /><rect x={Number(x) + 7} y="45" width="38" height="44" rx="6" fill="#fff" />
+        <text x={Number(x) + 26} y="83" textAnchor="middle" fontSize="42" fill={C.ink}>{t}</text>
+        <circle cx={Number(x) + 13} cy="110" r="10" fill={C.ink} /><circle cx={Number(x) + 39} cy="110" r="10" fill={C.ink} />
+      </g>
+    ))}
+    <path d="M56 98h10M114 98h10" stroke={C.ink} strokeWidth="7" />
+  </>,
+  path: <>
+    <rect x="14" y="6" width="152" height="130" rx="16" fill={C.greenDeep} /><rect x="14" y="0" width="152" height="130" rx="16" fill={C.green} />
+    <path d="M42 100h48V62h46V38" stroke={C.path} strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <path d="M42 100h34M90 92V74M100 62h22" stroke={C.red} strokeWidth="7" strokeLinecap="round" strokeDasharray="2 14" fill="none" />
+    <circle cx="42" cy="100" r="15" fill={C.yellow} /><circle cx="37" cy="97" r="3" fill={C.ink} /><path d="M46 98l11 4-10 5z" fill={C.orange} /><Star x={136} y={34} r={18} fill={C.yellow} />
+  </>,
+  magic: <>
+    <path d="M36 122L112 46" stroke={C.ink} strokeWidth="14" strokeLinecap="round" /><path d="M100 58l12-12" stroke="#fff" strokeWidth="14" strokeLinecap="round" />
+    <Star x={132} y={30} r={24} fill={C.yellow} /><Star x={70} y={30} r={11} fill={C.red} /><Star x={164} y={78} r={9} fill={C.blue} />
+    <rect x="86" y="68" width="66" height="66" rx="12" fill={C.redDeep} /><rect x="86" y="63" width="66" height="66" rx="12" fill="#fff" />
+    <text className="kai" x="119" y="116" textAnchor="middle" fontSize="54" fill={C.ink}>明</text>
+  </>,
+  spell: <>
+    <rect x="4" y="96" width="172" height="34" rx="10" fill={C.woodDeep} /><rect x="4" y="90" width="172" height="30" rx="10" fill={C.wood} />
+    <Letter x={6} y={38} fill={C.green}>c</Letter><rect x="64" y="40" width="54" height="54" rx="11" fill="#fff" stroke={C.ink} strokeWidth="5" strokeDasharray="10 8" /><Letter x={118} y={38} fill={C.blue}>t</Letter>
+    <g transform="translate(62 -8) rotate(8 29 29)"><Letter x={0} y={0} fill={C.red}>a</Letter></g>
+  </>,
 }
 
 export const Toy = ({ id }: { id: GameId }) => <svg className="toy" viewBox="0 0 180 140" aria-hidden="true">{ART[id]}</svg>

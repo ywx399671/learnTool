@@ -16,7 +16,7 @@ const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).
 const all = unique(files.map(read).join(''))
 const chinese = [...all].filter((c) => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef·—…“”‘’]/.test(c)).join('')
 // 楷体只用在古诗、认字和词语上
-const kai = [...unique(files.filter((f) => /data[\\/](poems|hanzi|words)\.json$/.test(f)).map(read).join('') + '，。？！：、·山')].filter((c) => chinese.includes(c)).join('')
+const kai = [...unique(files.filter((f) => /data[\\/](poems|hanzi|words|magic)\.json$/.test(f)).map(read).join('') + '，。？！：、·山')].filter((c) => chinese.includes(c)).join('')
 
 /** 字体里真正有的字：读 cmap 表（格式 4 和 12） */
 function charsIn(font) {

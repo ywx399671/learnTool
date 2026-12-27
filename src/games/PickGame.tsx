@@ -2,13 +2,17 @@ import { sfx } from '../lib/sfx'
 import { say } from '../lib/speech'
 import type { GameId, Level } from '../lib/state'
 import { makeBond } from '../questions/bond'
-import { makeColors, makeLetters, makeSentences, makeWords } from '../questions/english'
+import { makeCompare } from '../questions/compare'
+import { makeColors, makeLetters, makeSentences, makeSizes, makeSpell, makeWords } from '../questions/english'
 import { makeHanzi } from '../questions/hanzi'
+import { makeLine } from '../questions/line'
+import { makeMagic } from '../questions/magic'
 import { makeMatrix } from '../questions/matrix'
 import { makeOdd } from '../questions/odd'
 import type { Face, PickQuestion, Stage } from '../questions/pick'
 import { SoundIcon } from '../ui/icons'
 import { Picture } from '../ui/Picture'
+import { Engine } from '../ui/Scene'
 import { Shape } from '../ui/Shape'
 import { Tap } from '../ui/Tap'
 import type { Backdrop, BoardProps, GameDef } from './types'
@@ -19,11 +23,17 @@ const BLOB = 'M50 10c16-8 22 8 34 14s8 20 6 30 0 24-14 28-18 12-32 8-18-2-26-14-
 function FaceView({ face }: { face: Face }) {
   switch (face.kind) {
     case 'picture': return <Picture emoji={face.emoji} />
+    case 'sized': return <span className="face-sized" style={{ fontSize: `${face.scale}em` }}><Picture emoji={face.emoji} /></span>
+    case 'spot': return <Picture emoji={face.emoji} />
+    case 'heap': return <span className="face-heap">{Array.from({ length: face.n }, (_, i) => <Picture key={i} emoji={face.emoji} />)}</span>
+    case 'ribbon': return <span className="face-ribbon" style={{ width: `${face.scale * 100}%`, background: face.hex }} />
+    case 'tower': return <span className="face-tower">{Array.from({ length: face.n }, (_, i) => <i key={i} style={{ background: face.hex }} />)}</span>
+    case 'word': return <span className="face-word">{face.text}</span>
     case 'pair': return <span className="face-pair">{face.emojis.map((e) => <Picture key={e} emoji={e} />)}</span>
     case 'group': return <span className="face-group">{Array.from({ length: face.n }, (_, i) => <Picture key={i} emoji={face.emoji} />)}</span>
     case 'text': return <span className={`face-text ${/[\u4e00-\u9fff]/.test(face.text) ? 'is-hanzi' : ''}`}>{face.text}</span>
     case 'verse': return <span className="face-verse">{face.text}</span>
-    case 'shape': return <span className="face-shape"><Shape id={face.shape} fill={face.hex} /></span>
+    case 'shape': return <span className="face-shape" style={face.scale ? { scale: String(face.scale) } : undefined}><Shape id={face.shape} fill={face.hex} /></span>
     case 'blob': return <span className="face-shape"><svg viewBox="0 0 100 100" aria-hidden="true"><path d={BLOB} fill={face.hex} /></svg></span>
     case 'place': return (
       <span className={`face-place is-${face.where.replace(' ', '-')}`}>
@@ -53,6 +63,37 @@ function StageView({ stage, answer }: { stage: Stage; answer?: Face }) {
     )
     case 'text': return <div className={`stage-text ${/[\u4e00-\u9fff]/.test(stage.text) ? 'is-hanzi' : ''}`}>{stage.text}</div>
     case 'picture': return <div className="stage-picture"><Picture emoji={stage.emoji} /></div>
+    case 'side': return (
+      <svg className={`side-arrow is-from-${stage.from}`} viewBox="0 0 300 60" aria-hidden="true"><path d="M20 12v36M20 30h236M236 10l28 20-28 20" /></svg>
+    )
+    case 'numbers': return (
+      <div className="train numbers" style={{ '--cars': stage.cells.length + 1 } as React.CSSProperties}>
+        <div className="train-row">
+          <Engine />
+          {stage.cells.map((n, i) => (
+            <div key={i} className={`car ${n === null ? (answer ? 'is-filled' : 'is-empty') : ''}`}>
+              <span className="car-load">{n ?? (answer?.kind === 'text' ? answer.text : '?')}</span>
+              <span className="car-base" />
+            </div>
+          ))}
+        </div>
+        <div className="rail" />
+      </div>
+    )
+    case 'spell': return (
+      <div className="stage-spell">
+        <Picture emoji={stage.emoji} />
+        <span className={`spell-word ${/[\u4e00-\u9fff]/.test(stage.text) ? 'is-hanzi' : ''}`}>
+          {[...stage.text].map((c, i) => <i key={i} className={c === '_' ? `is-gap ${answer ? 'is-filled' : ''}` : ''}>{c === '_' ? (answer ? stage.whole[i] : '') : c}</i>)}
+        </span>
+      </div>
+    )
+    case 'build': return (
+      <div className="stage-build">
+        <span>{stage.parts[0]}</span><b>+</b><span>{stage.parts[1]}</span><b>=</b>
+        <span className={answer ? 'is-made' : 'is-open'}>{answer?.kind === 'text' ? answer.text : '?'}</span>
+      </div>
+    )
     case 'verse': return (
       <div className="verse-card">
         <h2>{stage.title}</h2>
@@ -102,4 +143,9 @@ export const bondGame = pickGame('bond', '凑一凑', 'booth', makeBond)
 export const matrixGame = pickGame('matrix', '图形推理', 'booth', makeMatrix)
 export const hanziGame = pickGame('hanzi', '认汉字', 'booth', makeHanzi)
 export const lettersGame = pickGame('letters', '英语字母', 'booth', makeLetters)
+export const compareGame = pickGame('compare', '比一比', 'booth', makeCompare)
+export const sizesGame = pickGame('sizes', '大小形状', 'booth', makeSizes)
+export const lineGame = pickGame('line', '数字火车', 'meadow', makeLine)
+export const magicGame = pickGame('magic', '汉字魔法', 'booth', makeMagic)
+export const spellGame = pickGame('spell', '拼单词', 'booth', makeSpell)
 export const sentencesGame = pickGame('sentences', '英语句子', 'meadow', makeSentences)

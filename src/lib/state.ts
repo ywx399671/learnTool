@@ -3,6 +3,7 @@ import stickerList from '../data/stickers.json'
 export const GAME_IDS = [
   'count', 'shapes', 'pattern', 'odd', 'listen', 'poem5', 'words', 'colors',
   'sum', 'bond', 'sudoku', 'matrix', 'hanzi', 'poem6', 'letters', 'sentences',
+  'compare', 'gone', 'story', 'sizes', 'line', 'path', 'magic', 'spell',
 ] as const
 export type GameId = (typeof GAME_IDS)[number]
 export type Age = 5 | 6

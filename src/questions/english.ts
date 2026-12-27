@@ -161,7 +161,80 @@ export function makeSentences(level: Level): PickQuestion {
   })))
 }
 
+const bigOne = (big: boolean, en: string) => `${big ? 'big' : 'small'} ${en}`
+const aThing = (en: string) => `It is a ${en}!`
+const SHAPE_COLORS = data.colors.filter((c) => data.shapeColors.includes(c.en))
+const BIG_SHAPES = ['circle', 'star']
+
+/** 5 岁 大小形状：大和小 → 形状 → 颜色加形状 → 大小、颜色、形状一起听 */
+export function makeSizes(level: Level): PickQuestion {
+  const build = (thing: string, done: string, answer: string, choices: Omit<Choice, 'hint'>[]): PickQuestion => ({
+    key: thing, prompt: `${FIND}|${where(thing)}`, praise: `${RIGHT}|${aThing(done)}`, reveal: `${LIT}|${aThing(done)}`, answer,
+    choices: shuffle(choices).map((c) => ({ ...c, hint: `${AGAIN}|${where(thing)}` })),
+  })
+  if (level === 1) {
+    const [a, b] = sample(data.sized, 2)
+    const big = Math.random() < 0.5
+    const face = (en: string, isBig: boolean) => ({ id: bigOne(isBig, en), label: bigOne(isBig, en), face: { kind: 'sized' as const, emoji: word(en).emoji, scale: isBig ? 1 : 0.45 } })
+    return build(bigOne(big, a), bigOne(big, a), bigOne(big, a), [face(a, true), face(a, false), face(b, big)])
+  }
+  const [main, other] = (() => {
+    for (;;) {
+      const pair = sample(SHAPE_COLORS, 2)
+      if (!data.avoidTogether.some((bad) => bad.every((en) => pair.some((c) => c.en === en)))) return pair
+    }
+  })()
+  const face = (c: typeof main, shape: string, scale = 1) => {
+    const name = `${scale < 1 ? 'small' : 'big'} ${c.en} ${shape}`
+    return { id: name, label: name, face: { kind: 'shape' as const, shape, hex: c.hex, scale } }
+  }
+  if (level === 2) {
+    const shapes = sample(data.shapes, 4)
+    return build(shapes[0], shapes[0], `big ${main.en} ${shapes[0]}`, shapes.map((s) => face(main, s)))
+  }
+  if (level === 3) {
+    const [s, t] = sample(data.shapes, 2)
+    return build(`${main.en} ${s}`, `${main.en} ${s}`, `big ${main.en} ${s}`, [face(main, s), face(main, t), face(other, s), face(other, t)])
+  }
+  const [s, t] = shuffle(BIG_SHAPES)
+  const big = Math.random() < 0.5
+  const scale = big ? 1 : 0.5
+  return build(bigOne(big, `${main.en} ${s}`), `${main.en} ${s}`, `${big ? 'big' : 'small'} ${main.en} ${s}`,
+    [face(main, s, scale), face(main, s, big ? 0.5 : 1), face(other, s, scale), face(main, t, scale)])
+}
+
+const SPELL = {
+  first: '听一听，第一个字母不见了，是哪一个？',
+  last: '听一听，最后一个字母不见了，是哪一个？',
+  middle: '听一听，中间的字母不见了，是哪一个？',
+  whole: '听一听，是哪一个单词？',
+}
+const CONSONANTS = [...'bcdfghkmnprst']
+
+/** 6 岁 拼单词：补第一个字母 → 最后一个 → 中间的元音 → 从相似的词里认出来 */
+export function makeSpell(level: Level): PickQuestion {
+  const how = (['first', 'last', 'middle', 'whole'] as const)[level - 1]
+  const en = how === 'whole' ? pick(Object.keys(data.alike)) : pick(data.spell[how])
+  const w = word(en)
+  const at = how === 'first' ? 0 : how === 'last' ? en.length - 1 : en.search(/[aeiou]/)
+  const letter = en[at]
+  const others = how === 'whole' ? data.alike[en as keyof typeof data.alike]
+    : how === 'middle' ? sample([...'aeiou'].filter((v) => v !== letter), 3)
+      // c 和 k 听起来一样，不放在一起
+      : sample(CONSONANTS.filter((c) => c !== letter && !('ck'.includes(letter) && 'ck'.includes(c))), 3)
+  const answer = how === 'whole' ? en : letter
+  return {
+    key: en, prompt: `${SPELL[how]}|${itIs(w)}`, praise: `${RIGHT}|${itIs(w)}`, reveal: `${itIs(w)}|${LIT}`, answer,
+    stage: how === 'whole' ? { kind: 'picture', emoji: w.emoji } : { kind: 'spell', emoji: w.emoji, text: `${en.slice(0, at)}_${en.slice(at + 1)}`, whole: en },
+    choices: shuffle([answer, ...others]).map((t) => ({ id: t, label: t, face: { kind: how === 'whole' ? 'word' : 'text', text: t }, hint: `${AGAIN}|${itIs(w)}` })),
+  }
+}
+
 export const englishLines = () => [
+  ...Object.values(SPELL),
+  ...data.sized.flatMap((en) => [true, false].flatMap((big) => [where(bigOne(big, en)), aThing(bigOne(big, en))])),
+  ...data.shapes.flatMap((s) => [where(s), aThing(s), ...SHAPE_COLORS.flatMap((c) => [where(`${c.en} ${s}`), aThing(`${c.en} ${s}`)])]),
+  ...BIG_SHAPES.flatMap((s) => SHAPE_COLORS.flatMap((c) => [true, false].map((big) => where(bigOne(big, `${c.en} ${s}`))))),
   FIND, RIGHT, AGAIN, LIT, SMALL, FIRST,
   ...WORDS.flatMap((w) => [where(w.en), itIs(w), `答对啦！这是${w.zh}！`, `${w.zh}在这里，点一点${w.zh}。`, `这是${w.zh}，再找一找。`]),
   ...data.colors.flatMap((c) => [where(`${c.en} one`), isRed(c.en), `这是${c.zh}，再找一找。`]),

@@ -8,5 +8,12 @@
   { "char": "羊", "word": "小羊", "set": 4 }, { "char": "马", "word": "小马", "set": 5 }, { "char": "鸟", "word": "小鸟", "set": 5 },
   { "char": "鱼", "word": "小鱼", "set": 5 }, { "char": "花", "word": "花朵", "set": 6 }, { "char": "草", "word": "青草", "set": 6 },
   { "char": "云", "word": "白云", "set": 3 }, { "char": "雨", "word": "下雨", "set": 5 }, { "char": "耳", "word": "耳朵", "set": 2 },
-  { "char": "风", "word": "大风", "set": 5 }
+  { "char": "风", "word": "大风", "set": 5 },
+  { "char": "石", "word": "石头", "set": 2 }, { "char": "白", "word": "白色", "set": 2 }, { "char": "早", "word": "早上", "set": 2 },
+  { "char": "星", "word": "星星", "set": 2 }, { "char": "虫", "word": "虫子", "set": 2 }, { "char": "米", "word": "大米", "set": 1 },
+  { "char": "果", "word": "苹果", "set": 1 }, { "char": "心", "word": "开心", "set": 4 }, { "char": "车", "word": "汽车", "set": 4 },
+  { "char": "书", "word": "看书", "set": 4 }, { "char": "飞", "word": "起飞", "set": 5 }, { "char": "门", "word": "大门", "set": 5 },
+  { "char": "瓜", "word": "西瓜", "set": 5 }, { "char": "雪", "word": "下雪", "set": 5 }, { "char": "衣", "word": "衣服", "set": 5 },
+  { "char": "竹", "word": "竹子", "set": 6 }, { "char": "春", "word": "春天", "set": 6 }, { "char": "红", "word": "红色", "set": 6 },
+  { "char": "家", "word": "回家", "set": 6 }, { "char": "学", "word": "学习", "set": 6 }
 ]
