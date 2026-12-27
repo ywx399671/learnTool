@@ -21,8 +21,8 @@ export default defineConfig({
         lang: 'zh-CN',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#BDE7F5',
-        theme_color: '#BDE7F5',
+        background_color: '#C4EBE6',
+        theme_color: '#C4EBE6',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -30,7 +30,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,webmanifest,bin}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,webmanifest,bin,woff2}'],
         // 配音包有几 MB，也要离线可用
         maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
         navigateFallback: 'index.html',

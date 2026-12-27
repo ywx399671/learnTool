@@ -4,6 +4,7 @@ import { say } from '../lib/speech'
 import { useAppState } from '../lib/store'
 import { HomeIcon } from '../ui/icons'
 import { Picture } from '../ui/Picture'
+import { Meadow } from '../ui/Scene'
 import { Tap } from '../ui/Tap'
 import { LINES, stickerName } from '../voice/lines'
 
@@ -12,6 +13,7 @@ export function StickersScreen({ onHome }: { onHome: () => void }) {
   const total = stickers.filter((s) => owned[s.id]).length
   return (
     <main className="screen stickers">
+      <Meadow low />
       <header className="game-bar">
         <Tap label="回家" className="round-button" onTap={() => { sfx.tap(); onHome() }}><HomeIcon /></Tap>
         <h1>我的贴纸</h1>

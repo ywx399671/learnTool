@@ -5,11 +5,11 @@ import type { GameId } from '../lib/state'
 import { completeRound, getState, recordAnswer } from '../lib/store'
 import { Bird, type Mood } from '../ui/Bird'
 import { HomeIcon, PlayIcon, SoundIcon } from '../ui/icons'
-import { BACKDROPS } from '../ui/Scene'
+import { Booth, Meadow } from '../ui/Scene'
 import { Tap } from '../ui/Tap'
 import { plainText } from '../voice/clauses'
 import { LINES } from '../voice/lines'
-import { GAMES } from './index'
+import { GAMES, subjectOf } from './index'
 import type { Phase } from './types'
 
 const QUESTIONS_PER_ROUND = 5
@@ -90,17 +90,19 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
   }
 
   const Board = game.Board
-  const Backdrop = BACKDROPS[game.backdrop]
+  const subject = subjectOf(id)
   return (
-    <main className={`screen game game-${id}`}>
-      <Backdrop />
+    <main className={`screen game game-${id} tone-${subject}`}>
+      {game.backdrop === 'booth' ? <Booth subject={subject} /> : <Meadow low />}
       <header className="game-bar">
         <Tap label="回家" className="round-button" onTap={() => { sfx.tap(); setLeaving(true); void say(LINES.leave) }}>
           <HomeIcon />
         </Tap>
         <ol className="progress" aria-label={`第 ${index + 1} 题，共 ${QUESTIONS_PER_ROUND} 题`}>
           {Array.from({ length: QUESTIONS_PER_ROUND }, (_, i) => (
-            <li key={i} className={i < index || (i === index && phase === 'done') ? 'is-done' : i === index ? 'is-now' : ''} />
+            <li key={i} className={i < index || (i === index && phase === 'done') ? 'is-done' : i === index ? 'is-now' : ''}>
+              <svg viewBox="0 0 60 56" aria-hidden="true"><path d="M8 6h44L30 48z" /></svg>
+            </li>
           ))}
         </ol>
         <Tap label="再听一遍" className="bird-button" disabled={phase !== 'ask'} onTap={ask}>

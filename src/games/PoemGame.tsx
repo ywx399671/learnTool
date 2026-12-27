@@ -38,6 +38,7 @@ function ReadPoem({ q, phase, onRight, replay }: Props<'read'>) {
 
   return (
     <div className="poem-read">
+      <div className="poem-scene" aria-hidden="true">{poem.scene.map((e, i) => <Picture key={i} emoji={e} />)}</div>
       <PoemCard poem={poem} lit={line} onLine={(i) => { sfx.tap(); setLine(i); setFinished(true); void say(poem.lines[i]) }} />
       <Tap label="读完了，做游戏" className={`big-round is-go ${finished ? 'is-ready' : 'is-waiting-for-poem'}`} disabled={!finished || phase === 'done'} onTap={() => { sfx.tap(); onRight() }}>
         <PlayIcon />
@@ -55,7 +56,6 @@ function PoemCard({ poem, lit, onLine }: { poem: Poem; lit: number; onLine: (i: 
           <Tap key={text} label={text} className={`poem-line ${lit === i ? 'is-lit' : ''}`} onTap={() => onLine(i)}>{text}</Tap>
         ))}
       </div>
-      <div className="poem-scene" aria-hidden="true">{poem.scene.map((e, i) => <Picture key={i} emoji={e} />)}</div>
     </div>
   )
 }

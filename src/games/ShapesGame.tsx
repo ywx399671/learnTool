@@ -167,7 +167,7 @@ function ShapesBoard({ q, phase, onRight, onWrong }: BoardProps<ShapesQuestion>)
 export const shapesGame: GameDef<ShapesQuestion> = {
   id: 'shapes',
   name: '形状颜色',
-  backdrop: 'playroom',
+  backdrop: 'booth',
   generate: makeShapes,
   key: (q) => q.bins.map((b) => `${b.color.id}${b.shape.id}`).sort().join() + q.pieces[0].shape.id,
   prompt: () => SHAPES_PROMPT,

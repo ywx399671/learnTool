@@ -16,7 +16,8 @@ export const GAMES: Record<GameId, GameDef<any>> = {
   hanzi: hanziGame, poem6: poem6Game, letters: lettersGame, sentences: sentencesGame,
 }
 
-export interface Subject { id: 'math' | 'logic' | 'chinese' | 'english'; name: string; games: [GameId, GameId] }
+export type SubjectId = 'math' | 'logic' | 'chinese' | 'english'
+export interface Subject { id: SubjectId; name: string; games: [GameId, GameId] }
 
 /** 两个年龄的内容完全分开，都按数学、逻辑、语文、英语四科排 */
 export const COURSES: Record<Age, Subject[]> = {
@@ -35,4 +36,5 @@ export const COURSES: Record<Age, Subject[]> = {
 }
 
 export const AGES: Age[] = [5, 6]
+export const subjectOf = (id: GameId): SubjectId => [...COURSES[5], ...COURSES[6]].find((s) => s.games.includes(id))!.id
 export const ageOf = (id: GameId): Age => (COURSES[5].some((s) => s.games.includes(id)) ? 5 : 6)

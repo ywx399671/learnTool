@@ -54,7 +54,7 @@ function Gate({ onClose, onPass }: { onClose: () => void; onPass: () => void }) 
 
   return (
     <div className="overlay" role="dialog" aria-label="家长验证">
-      <div className="gate">
+      <div className="gate-card">
         <p>{wrong ? '不对，再算一次' : '请家长回答'}</p>
         <p className="gate-sum">{a} × {b} = <b>{typed.padEnd(2, '_')}</b></p>
         <div className="keypad">

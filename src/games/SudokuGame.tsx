@@ -67,7 +67,7 @@ function SudokuBoard({ q, phase, onRight, onWrong }: BoardProps<SudokuQuestion>)
 export const sudokuGame: GameDef<SudokuQuestion> = {
   id: 'sudoku',
   name: '图案数独',
-  backdrop: 'playroom',
+  backdrop: 'booth',
   generate: makeSudoku,
   key: (q) => q.solution.join('') + q.given.map(Number).join(''),
   prompt: () => SUDOKU_PROMPT,

@@ -38,7 +38,7 @@ function PatternBoard({ q, phase, onRight, onWrong }: BoardProps<PatternQuestion
 export const patternGame: GameDef<PatternQuestion> = {
   id: 'pattern',
   name: '找规律',
-  backdrop: 'railway',
+  backdrop: 'meadow',
   generate: makePattern,
   key: (q) => q.sequence.map((i) => i.emoji).join('') + q.blank,
   prompt: patternPrompt,

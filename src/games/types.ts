@@ -14,7 +14,8 @@ export interface BoardProps<Q> {
   replay: number
 }
 
-export type Backdrop = 'table' | 'playroom' | 'quiet' | 'railway' | 'meadow'
+/** booth：室内小摊，颜色跟着科目；meadow：乐园外面的草地 */
+export type Backdrop = 'booth' | 'meadow'
 
 export interface GameDef<Q> {
   id: GameId

@@ -38,9 +38,11 @@ function CountBoard({ q, phase, onRight, onWrong }: BoardProps<CountQuestion>) {
   }
 
   const size = q.total <= 5 ? 'few' : 'many'
+  // 点数时摆在五个一排的盘子里，空位也看得见
+  const holes = q.kind === 'count' && !q.jitter.length ? (q.total <= 5 ? 5 : 10) - q.total : 0
   return (
     <>
-      <div className={`count-items count-${size} ${q.jitter.length ? 'is-scattered' : ''}`}>
+      <div className={`count-items count-${size} ${q.jitter.length ? 'is-scattered' : ''} ${q.kind === 'count' && !q.jitter.length ? 'has-holes' : ''}`}>
         {Array.from({ length: q.total }, (_, i) => {
           const j = q.jitter[i]
           const order = counted.indexOf(i)
@@ -60,6 +62,7 @@ function CountBoard({ q, phase, onRight, onWrong }: BoardProps<CountQuestion>) {
             </Fragment>
           )
         })}
+        {Array.from({ length: holes }, (_, i) => <span key={`hole-${i}`} className="count-item" aria-hidden="true" />)}
       </div>
       {q.kind !== 'count' && (
         <p className="equation" aria-hidden="true">
@@ -78,7 +81,7 @@ function CountBoard({ q, phase, onRight, onWrong }: BoardProps<CountQuestion>) {
 export const countGame: GameDef<CountQuestion> = {
   id: 'count',
   name: '数一数',
-  backdrop: 'table',
+  backdrop: 'booth',
   generate: makeCount,
   key: (q) => `${q.kind}-${q.total}-${q.part}`,
   prompt: countPrompt,

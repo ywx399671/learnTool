@@ -67,13 +67,29 @@ npm run build:single   # 生成 release/JOJO乐园.html
 - `english.json`：英语单词、颜色、数字和句子用的词
 - `stickers.json`：贴纸
 
-## 物品图片
+## 画面
 
-物品用的是立体渲染图，放在 `src/pictures`，256×256 的 WebP，离线可用。来自微软的 [fluentui-emoji](https://github.com/microsoft/fluentui-emoji)，MIT 授权（见 `src/pictures/LICENSE.txt`）。
+整体是游乐园：开始页和首页是乐园大门，5 岁是旋转木马，6 岁是摩天轮；四科是四个小摊。画法统一为平涂、少量颜色、厚底边，不用渐变和高光。
 
-加了新 emoji 后，从该仓库的 `assets/名称/3D` 里取对应 PNG，转成 WebP，用 emoji 编码命名（🍎 是 `1f34e.webp`，不带 `fe0f`）。大白鹅、风筝、瀑布等没有合适 emoji 的，是自己画的 SVG，用英文名字引用。没有图片时会退回系统 emoji，`npm test` 会提示缺哪些。
+- 颜色：`src/ui/palette.ts` 和 `src/styles.css` 开头的变量，两处要一起改。每科一套颜色（`.tone-math` 等）。
+- 大门、木马、摩天轮、彩旗：`src/ui/Park.tsx`；小摊上的玩具：`src/ui/Toys.tsx`；背景和火车头：`src/ui/Scene.tsx`；小鸡 JOJO：`src/ui/Bird.tsx`。
+- 图标：改 `public/icon.svg` 后运行 `npm run icons`。
 
-背景、首页图案和火车头在 `src/ui/Scene.tsx`，都是代码画的矢量图。
+### 物品图片
+
+放在 `src/pictures`，都是平面 SVG，离线可用。大部分来自微软的 [fluentui-emoji](https://github.com/microsoft/fluentui-emoji)，MIT 授权（见 `src/pictures/LICENSE.txt`）。
+
+加了新 emoji 后，从该仓库的 `assets/名称/Flat` 里取对应 SVG，用 emoji 编码命名（🍎 是 `1f34e.svg`，不带 `fe0f`）。大白鹅、风筝、瀑布等没有合适 emoji 的，是自己画的，用英文名字引用。没有图片时会退回系统 emoji，`npm test` 会提示缺哪些。
+
+### 字体
+
+放在 `src/fonts`，只留了应用用到的字，都是 OFL 授权（许可文件在同一文件夹）：站酷快乐体用于中文标题和按钮，Baloo 2 用于数字和英文，霞鹜文楷国标版用于古诗、认字和词语。
+
+加了新的文字后，`npm test` 会提示字体里缺哪些字。补字方法：
+
+1. 在 `tools/fonts` 里运行 `npm install`。
+2. 下载三个原始字体，放进同一个文件夹并改成这些名字：`ZCOOLKuaiLe.ttf`、`Baloo2.ttf`（[Google Fonts](https://github.com/google/fonts/tree/main/ofl)）和 `WenKaiGB.ttf`（[LXGW WenKai GB](https://github.com/lxgw/LxgwWenkaiGB/releases) 的 Medium）。
+3. 运行 `node tools/fonts/make.mjs 字体文件夹`。
 
 ## 配音
 
@@ -88,4 +104,3 @@ npm run build:single   # 生成 release/JOJO乐园.html
 
 语音模型 Kokoro-82M-v1.1-zh 使用 Apache 2.0 授权。
 
-换图标：改 `public/icon.svg` 后运行 `npm run icons`。

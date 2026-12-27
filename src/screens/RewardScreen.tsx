@@ -4,6 +4,7 @@ import { sfx } from '../lib/sfx'
 import { say, stopSpeaking } from '../lib/speech'
 import { Bird } from '../ui/Bird'
 import { AgainIcon, BookIcon, HomeIcon } from '../ui/icons'
+import { C } from '../ui/palette'
 import { Picture } from '../ui/Picture'
 import { Tap } from '../ui/Tap'
 import { stickerLine } from '../voice/lines'
@@ -11,7 +12,7 @@ import { stickerLine } from '../voice/lines'
 const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
   left: `${(i * 37) % 100}%`,
   animationDelay: `${(i % 9) * 0.12}s`,
-  background: ['#E5432F', '#FFC21A', '#2B78D4', '#3DA548', '#8553BE'][i % 5],
+  background: [C.red, C.blue, '#fff', C.green, C.orange][i % 5],
   borderRadius: i % 3 ? '3px' : '50%',
 }))
 

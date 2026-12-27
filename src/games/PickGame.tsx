@@ -21,7 +21,7 @@ function FaceView({ face }: { face: Face }) {
     case 'picture': return <Picture emoji={face.emoji} />
     case 'pair': return <span className="face-pair">{face.emojis.map((e) => <Picture key={e} emoji={e} />)}</span>
     case 'group': return <span className="face-group">{Array.from({ length: face.n }, (_, i) => <Picture key={i} emoji={face.emoji} />)}</span>
-    case 'text': return <span className="face-text">{face.text}</span>
+    case 'text': return <span className={`face-text ${/[\u4e00-\u9fff]/.test(face.text) ? 'is-hanzi' : ''}`}>{face.text}</span>
     case 'verse': return <span className="face-verse">{face.text}</span>
     case 'shape': return <span className="face-shape"><Shape id={face.shape} fill={face.hex} /></span>
     case 'blob': return <span className="face-shape"><svg viewBox="0 0 100 100" aria-hidden="true"><path d={BLOB} fill={face.hex} /></svg></span>
@@ -51,7 +51,7 @@ function StageView({ stage, answer }: { stage: Stage; answer?: Face }) {
         ))}
       </div>
     )
-    case 'text': return <div className="stage-text">{stage.text}</div>
+    case 'text': return <div className={`stage-text ${/[\u4e00-\u9fff]/.test(stage.text) ? 'is-hanzi' : ''}`}>{stage.text}</div>
     case 'picture': return <div className="stage-picture"><Picture emoji={stage.emoji} /></div>
     case 'verse': return (
       <div className="verse-card">
@@ -66,7 +66,7 @@ function StageView({ stage, answer }: { stage: Stage; answer?: Face }) {
 export function PickBoard({ q, phase, onRight, onWrong }: Omit<BoardProps<PickQuestion>, 'replay'>) {
   const choice = useChoice(phase, q.answer, onRight, (id) => void onWrong(q.choices.find((c) => c.id === id)!.hint))
   const answer = phase === 'done' ? q.choices.find((c) => c.id === q.answer)!.face : undefined
-  const kind = q.choices[0].face.kind
+  const { kind } = q.choices[0].face
   return (
     <>
       {q.stage && <StageView stage={q.stage} answer={answer} />}
@@ -95,11 +95,11 @@ const pickGame = (id: GameId, name: string, backdrop: Backdrop, generate: (level
   Board: PickBoard,
 })
 
-export const oddGame = pickGame('odd', '找不同', 'playroom', makeOdd)
-export const wordsGame = pickGame('words', '英语单词', 'quiet', makeWords)
-export const colorsGame = pickGame('colors', '颜色数字', 'playroom', makeColors)
-export const bondGame = pickGame('bond', '凑一凑', 'table', makeBond)
-export const matrixGame = pickGame('matrix', '图形推理', 'playroom', makeMatrix)
-export const hanziGame = pickGame('hanzi', '认汉字', 'quiet', makeHanzi)
-export const lettersGame = pickGame('letters', '英语字母', 'quiet', makeLetters)
+export const oddGame = pickGame('odd', '找不同', 'booth', makeOdd)
+export const wordsGame = pickGame('words', '英语单词', 'booth', makeWords)
+export const colorsGame = pickGame('colors', '颜色数字', 'booth', makeColors)
+export const bondGame = pickGame('bond', '凑一凑', 'booth', makeBond)
+export const matrixGame = pickGame('matrix', '图形推理', 'booth', makeMatrix)
+export const hanziGame = pickGame('hanzi', '认汉字', 'booth', makeHanzi)
+export const lettersGame = pickGame('letters', '英语字母', 'booth', makeLetters)
 export const sentencesGame = pickGame('sentences', '英语句子', 'meadow', makeSentences)
