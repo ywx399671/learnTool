@@ -13,7 +13,7 @@ export function InstallScreen({ onBack }: { onBack: () => void }) {
       </div>
       <div className="panel">
         <h2>防止孩子误退出</h2>
-        <p>打开 iPad 的“设置 → 辅助功能 → 引导式访问”。进入啾啾乐园后，连按三次顶部按钮（有主屏幕按钮的机型按主屏幕按钮）即可锁定在这个应用里。</p>
+        <p>打开 iPad 的“设置 → 辅助功能 → 引导式访问”。进入JOJO乐园后，连按三次顶部按钮（有主屏幕按钮的机型按主屏幕按钮）即可锁定在这个应用里。</p>
       </div>
       <div className="panel">
         <h2>进度存在哪里</h2>

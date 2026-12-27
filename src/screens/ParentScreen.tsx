@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { GAMES } from '../games'
+import { AGES, COURSES, GAMES } from '../games'
 import { installUpdate, IS_SINGLE_FILE, usePwaStatus } from '../lib/pwa'
 import { unlockAudio } from '../lib/audio'
 import { sfx } from '../lib/sfx'
 import { onVoicesChanged, say, stopSpeaking, voiceSource } from '../lib/speech'
-import { dayKey, GAME_IDS, looksLikeBackup, restRemaining, SESSION_OPTIONS, type Level } from '../lib/state'
+import { dayKey, looksLikeBackup, restRemaining, SESSION_OPTIONS, type Level } from '../lib/state'
 import {
-  changeSettings, endRest, getState, isStorageOk, replaceState, resetProgress, setAgeBand, setLevel, useAppState,
+  changeSettings, endRest, getState, isStorageOk, replaceState, resetProgress, setLevel, useAppState,
 } from '../lib/store'
 import { LINES } from '../voice/lines'
 
@@ -38,7 +38,7 @@ const VOICE_TEXT = {
 }
 
 async function exportBackup(): Promise<string> {
-  const name = `啾啾乐园备份-${dayKey(new Date())}.json`
+  const name = `JOJO乐园备份-${dayKey(new Date())}.json`
   const file = new File([JSON.stringify(getState(), null, 2)], name, { type: 'application/json' })
   // 主屏幕应用里下载不可靠，优先用系统分享面板存到“文件”
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
@@ -85,7 +85,7 @@ export function ParentScreen({ onBack, onInstall }: { onBack: () => void; onInst
       replaceState(raw)
       setMessage('备份已导入。')
     } catch {
-      setMessage('这个文件不是啾啾乐园的备份，进度没有改动。')
+      setMessage('这个文件不是JOJO乐园的备份，进度没有改动。')
     }
   }
 
@@ -103,33 +103,30 @@ export function ParentScreen({ onBack, onInstall }: { onBack: () => void; onInst
         <table>
           <thead><tr><th>游戏</th><th>完成关数</th><th>做过的题</th><th>一次答对</th><th>当前难度</th></tr></thead>
           <tbody>
-            {GAME_IDS.map((id) => {
+            {AGES.flatMap((age) => COURSES[age].flatMap((subject) => subject.games.map((id) => {
               const g = games[id]
               return (
                 <tr key={id}>
-                  <th scope="row">{GAMES[id].name}</th>
+                  <th scope="row">{GAMES[id].name}<small>{age} 岁 · {subject.name}</small></th>
                   <td>{g.rounds}</td>
                   <td>{g.questions}</td>
                   <td>{g.questions ? `${Math.round((g.firstTry / g.questions) * 100)}%` : '还没玩'}</td>
                   <td>
-                    <select aria-label={`${GAMES[id].name}难度`} value={g.level} onChange={(e) => setLevel(id, Number(e.target.value) as Level)}>
-                      {[1, 2, 3, 4].map((l) => <option key={l} value={l}>{l} 级</option>)}
-                    </select>
+                    {GAMES[id].makeRound ? '按顺序学' : (
+                      <select aria-label={`${GAMES[id].name}难度`} value={g.level} onChange={(e) => setLevel(id, Number(e.target.value) as Level)}>
+                        {[1, 2, 3, 4].map((l) => <option key={l} value={l}>{l} 级</option>)}
+                      </select>
+                    )}
                   </td>
                 </tr>
               )
-            })}
+            })))}
           </tbody>
         </table>
       </section>
 
       <section className="panel">
         <h2>难度和时长</h2>
-        <div className="row">
-          <span>年龄段<small>切换后，四个游戏会从对应难度重新开始</small></span>
-          <Segmented label="年龄段" value={settings.ageBand} onChange={setAgeBand}
-            options={[{ value: '4-5', text: '4–5 岁' }, { value: '5-6', text: '5–6 岁' }]} />
-        </div>
         <Switch label="自动调整难度" note="连对 3 题升一级，连错 2 题降一级" checked={settings.autoLevel} onChange={(autoLevel) => changeSettings({ autoLevel })} />
         <div className="row">
           <span>玩多久提醒休息<small>玩完当前一关后休息 10 分钟</small></span>

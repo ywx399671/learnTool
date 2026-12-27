@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { numeral } from '../lib/chinese'
 import { sfx } from '../lib/sfx'
 import { say } from '../lib/speech'
-import { countHint, countPraise, countPrompt, countReveal, makeCount, type CountQuestion } from '../questions/count'
+import { countHint, countPraise, countPrompt, countReveal, makeCount, makeSum, type CountQuestion } from '../questions/count'
 import { Picture } from '../ui/Picture'
 import { Tap } from '../ui/Tap'
 import { LINES } from '../voice/lines'
@@ -61,6 +61,11 @@ function CountBoard({ q, phase, onRight, onWrong }: BoardProps<CountQuestion>) {
           )
         })}
       </div>
+      {q.kind !== 'count' && (
+        <p className="equation" aria-hidden="true">
+          {q.kind === 'add' ? `${q.part} + ${q.total - q.part}` : `${q.total} − ${q.part}`} = {phase === 'done' ? q.answer : '?'}
+        </p>
+      )}
       <div className="choices">
         {q.choices.map((n) => (
           <Tap key={n} label={`数字${n}`} {...choice(n)} className={`tile tile-number ${choice(n).className}`}>{n}</Tap>
@@ -73,6 +78,7 @@ function CountBoard({ q, phase, onRight, onWrong }: BoardProps<CountQuestion>) {
 export const countGame: GameDef<CountQuestion> = {
   id: 'count',
   name: '数一数',
+  backdrop: 'table',
   generate: makeCount,
   key: (q) => `${q.kind}-${q.total}-${q.part}`,
   prompt: countPrompt,
@@ -80,3 +86,5 @@ export const countGame: GameDef<CountQuestion> = {
   reveal: () => null,
   Board: CountBoard,
 }
+
+export const sumGame: GameDef<CountQuestion> = { ...countGame, id: 'sum', name: '加减法', generate: makeSum }

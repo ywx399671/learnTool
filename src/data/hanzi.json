@@ -1,0 +1,12 @@
+[
+  { "char": "山", "word": "大山", "set": 1 }, { "char": "水", "word": "喝水", "set": 1 }, { "char": "火", "word": "火车", "set": 1 },
+  { "char": "木", "word": "木头", "set": 1 }, { "char": "人", "word": "大人", "set": 1 }, { "char": "口", "word": "门口", "set": 2 },
+  { "char": "日", "word": "生日", "set": 2 }, { "char": "目", "word": "目光", "set": 2 }, { "char": "田", "word": "田野", "set": 2 },
+  { "char": "月", "word": "月亮", "set": 2 }, { "char": "土", "word": "泥土", "set": 3 }, { "char": "上", "word": "上面", "set": 3 },
+  { "char": "下", "word": "下面", "set": 3 }, { "char": "大", "word": "大小", "set": 1 }, { "char": "天", "word": "天空", "set": 1 },
+  { "char": "小", "word": "小心", "set": 1 }, { "char": "手", "word": "小手", "set": 4 }, { "char": "牛", "word": "小牛", "set": 4 },
+  { "char": "羊", "word": "小羊", "set": 4 }, { "char": "马", "word": "小马", "set": 5 }, { "char": "鸟", "word": "小鸟", "set": 5 },
+  { "char": "鱼", "word": "小鱼", "set": 5 }, { "char": "花", "word": "花朵", "set": 6 }, { "char": "草", "word": "青草", "set": 6 },
+  { "char": "云", "word": "白云", "set": 3 }, { "char": "雨", "word": "下雨", "set": 5 }, { "char": "耳", "word": "耳朵", "set": 2 },
+  { "char": "风", "word": "大风", "set": 5 }
+]

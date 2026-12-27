@@ -10,12 +10,19 @@ export interface BoardProps<Q> {
   onRight: () => void
   /** 传入提示语；读完后返回 true */
   onWrong: (hint: string) => Promise<boolean>
+  /** 每点一次“再听一遍”加 1，给自己朗读的题板用 */
+  replay: number
 }
+
+export type Backdrop = 'table' | 'playroom' | 'quiet' | 'railway' | 'meadow'
 
 export interface GameDef<Q> {
   id: GameId
   name: string
+  backdrop: Backdrop
   generate: (level: Level) => Q
+  /** 一关的题目有先后关系时（先读诗再做题），一次出齐；rounds 是已完成的关数 */
+  makeRound?: (rounds: number) => Q[]
   /** 用来避免同一关里出现重复的题 */
   key: (q: Q) => string
   prompt: (q: Q) => string
@@ -24,5 +31,11 @@ export interface GameDef<Q> {
   reveal: (q: Q) => string | null
   /** 题板自己处理演示（拖拽类），不进入 reveal 阶段 */
   selfReveal?: boolean
+  /** 同一个游戏里只有部分题自己演示时用 */
+  isSelfRevealing?: (q: Q) => boolean
+  /** 这道题由题板自己朗读，外壳不念题目 */
+  readsItself?: (q: Q) => boolean
+  /** 只是学习、不算成绩的题 */
+  isPractice?: (q: Q) => boolean
   Board: ComponentType<BoardProps<Q>>
 }

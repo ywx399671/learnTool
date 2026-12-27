@@ -82,3 +82,18 @@ describe('存档', () => {
     expect(looksLikeBackup([])).toBe(false)
   })
 })
+
+it('旧版存档（4–6 岁）：贴纸和做题记录保留，等级从头开始', () => {
+  const old = {
+    version: 1, settings: { ageBand: '5-6', autoLevel: false, sessionMinutes: 20, voice: true, sfx: false },
+    games: { count: { level: 4, questions: 20, firstTry: 18, rounds: 4 } }, stickers: { rocket: 2 }, usage: { days: { '2026-12-26': 600 } },
+  }
+  expect(looksLikeBackup(old)).toBe(true)
+  const s = normalize(old)
+  expect(s.version).toBe(2)
+  expect(s.games.count).toMatchObject({ level: 1, questions: 20, firstTry: 18, rounds: 4 })
+  expect(s.games.poem6).toMatchObject({ level: 1, questions: 0 })
+  expect(s.stickers).toEqual({ rocket: 2 })
+  expect(s.settings).toEqual({ autoLevel: false, sessionMinutes: 20, voice: true, sfx: false })
+  expect(s.usage.days).toEqual({ '2026-12-26': 600 })
+})

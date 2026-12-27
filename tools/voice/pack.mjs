@@ -10,20 +10,30 @@ const sid = Number(process.argv[2] ?? 23)
 const pitch = Number(process.argv[3] ?? 1)
 const numbers = JSON.parse(readFileSync(here(`./numbers/${sid}.json`), 'utf8'))
 
+// 已经打包过、但本机没有原始声音的，直接沿用
+const old = JSON.parse(readFileSync(here('../../src/voice/clips.json'), 'utf8'))
+const oldPack = readFileSync(here('../../src/voice/clips.bin'))
+
+function encode(key) {
+  const file = here(`./wav/${sid}/pcm/${key}.pcm`)
+  if (existsSync(file)) {
+    const raw = readFileSync(file)
+    return toMp3(Float32Array.from({ length: raw.length >> 1 }, (_, i) => raw.readInt16LE(i * 2) / 32767), 24000, 32)
+  }
+  if (numbers[key]) return Buffer.from(numbers[key].mp3, 'base64')
+  if (old.voice === sid && old.clips[key]) return oldPack.subarray(old.clips[key][0], old.clips[key][0] + old.clips[key][1])
+  throw new Error(`还没有生成：${key}`)
+}
+
 const index = {}
 const chunks = []
-let at = 0, seconds = 0
+let at = 0
 for (const key of (await listClauses()).keys()) {
-  const file = here(`./wav/${sid}/pcm/${key}.pcm`)
-  if (!numbers[key] && !existsSync(file)) throw new Error(`还没有生成：${key}`)
-  const raw = numbers[key] ? Buffer.from(numbers[key].pcm, 'base64') : readFileSync(file)
-  const samples = Float32Array.from({ length: raw.length >> 1 }, (_, i) => raw.readInt16LE(i * 2) / 32767)
-  const mp3 = toMp3(samples, 24000, 32)
+  const mp3 = encode(key)
   index[key] = [at, mp3.length]
   chunks.push(mp3)
   at += mp3.length
-  seconds += samples.length / 24000
 }
 writeFileSync(here('../../src/voice/clips.bin'), Buffer.concat(chunks))
 writeFileSync(here('../../src/voice/clips.json'), JSON.stringify({ voice: sid, pitch, clips: index }))
-console.log(`${chunks.length} 句，${(seconds / 60).toFixed(1)} 分钟，${(at / 1e6).toFixed(1)} MB`)
+console.log(`${chunks.length} 句，${(at / 1e6).toFixed(1)} MB`)

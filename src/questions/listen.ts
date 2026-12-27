@@ -8,9 +8,9 @@ export interface ListenQuestion { answer: Word; choices: Word[]; showText: boole
 export function makeListen(level: Level): ListenQuestion {
   const answer = pick(words)
   const others = words.filter((w) => w.word !== answer.word)
-  const size = level === 1 ? 2 : level === 2 ? 3 : 4
-  // 最高一级的干扰项来自同一类，更难分辨
-  const pool = level === 4 ? others.filter((w) => w.group === answer.group) : others
+  const size = level === 1 ? 3 : level === 4 ? 6 : 4
+  // 后两级的干扰项来自同一类，更难分辨
+  const pool = level >= 3 ? others.filter((w) => w.group === answer.group) : others
   return { answer, choices: shuffle([answer, ...sample(pool, size - 1)]), showText: level >= 3 }
 }
 

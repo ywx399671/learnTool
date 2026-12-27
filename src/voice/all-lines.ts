@@ -7,9 +7,14 @@ import { numeral } from '../lib/chinese'
 import { countHint, countPraise, countPrompt, countReveal, type CountItem, type CountQuestion } from '../questions/count'
 import { listenHint, listenPraise, listenPrompt, listenReveal } from '../questions/listen'
 import { patternHint, patternPraise, patternPrompt, patternReveal } from '../questions/pattern'
-import {
-  binLine, SHAPES_PRAISE, shapesHint, shapesPrompt, shapesReveal, type SortRule,
-} from '../questions/shapes'
+import { bondLines } from '../questions/bond'
+import { englishLines } from '../questions/english'
+import { hanziLines } from '../questions/hanzi'
+import { matrixLines } from '../questions/matrix'
+import { oddLines } from '../questions/odd'
+import { poemLines } from '../questions/poem'
+import { binLine, SHAPES_HINT, SHAPES_PRAISE, SHAPES_PROMPT, shapesReveal } from '../questions/shapes'
+import { sudokuLines } from '../questions/sudoku'
 import { LINES, stickerLine, stickerName } from './lines'
 
 /** 穷举应用里可能念到的每一句话，供生成配音和检查有没有漏配 */
@@ -35,26 +40,19 @@ export function allLines(): string[] {
 
   for (const set of patternSets) {
     for (const answer of set) {
-      const q = { sequence: set, blank: 0, answer, choices: [] }
+      const q = { sequence: set, blank: 0, unit: 3, answer, choices: [] }
       out.push(patternPrompt(q), patternPrompt({ ...q, blank: set.length - 1 }), patternPraise(q), patternHint(answer), patternReveal(q))
     }
     for (const x of set) for (const y of set) for (const z of set) {
       if (x === y || y === z || x === z) continue
-      for (const sequence of [[x, y, x, y], [x, x, y, y], [x, y, z]]) out.push(patternReveal({ sequence, blank: 0, answer: x, choices: [] }))
+      for (const sequence of [[x, x, y, y], [x, y, y], [x, y, z]]) out.push(patternReveal({ sequence, blank: 0, unit: sequence.length, answer: x, choices: [] }))
     }
   }
 
-  const colors = shapeData.colors
-  const shapes = shapeData.shapes
-  for (const rule of ['color', 'shape', 'both'] as SortRule[]) {
-    out.push(shapesPrompt({ rule, bins: [], pieces: [] }), shapesHint(rule))
-    for (const color of colors) for (const shape of shapes) out.push(shapesReveal(rule, { id: 0, color, shape }))
-  }
-  for (const color of colors) {
-    out.push(binLine({ id: 0, color }))
-    for (const shape of shapes) out.push(binLine({ id: 0, shape }), binLine({ id: 0, color, shape }))
-  }
-  out.push(SHAPES_PRAISE)
+  out.push(SHAPES_PROMPT, SHAPES_HINT, SHAPES_PRAISE)
+  for (const color of shapeData.colors) for (const shape of shapeData.shapes) out.push(binLine({ id: 0, color, shape }), shapesReveal({ id: 0, color, shape }))
+
+  out.push(...oddLines(), ...bondLines(), ...matrixLines(), ...hanziLines(), ...englishLines(), ...poemLines(), ...sudokuLines())
 
   for (const s of stickers) out.push(stickerName(s.name), stickerLine(s.name))
   return [...new Set(out)]

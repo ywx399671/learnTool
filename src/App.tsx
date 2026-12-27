@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { ageOf } from './games'
 import { GameScreen } from './games/GameScreen'
 import { unlockAudio } from './lib/audio'
 import { say, stopSpeaking } from './lib/speech'
-import { restRemaining, sessionIsOver, type GameId } from './lib/state'
+import { restRemaining, sessionIsOver, type Age, type GameId } from './lib/state'
 import { endRest, getState, startRest, trackUsage } from './lib/store'
+import { AgeScreen } from './screens/AgeScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { InstallScreen } from './screens/InstallScreen'
 import { ParentScreen } from './screens/ParentScreen'
@@ -15,6 +17,7 @@ import { LINES } from './voice/lines'
 
 type Screen =
   | { name: 'start' | 'home' | 'stickers' | 'rest' | 'parent' }
+  | { name: 'age'; age: Age }
   | { name: 'install'; back: 'start' | 'parent' }
   | { name: 'game'; id: GameId; run: number }
   | { name: 'reward'; id: GameId; sticker: string }
@@ -42,6 +45,7 @@ export function App() {
   const go = (next: Screen) => setScreen(orRest(next))
   const play = (id: GameId) => go({ name: 'game', id, run: Date.now() })
   const home = () => go({ name: 'home' })
+  const openAge = (age: Age) => go({ name: 'age', age })
 
   useEffect(() => {
     const touched = () => { lastTouch.current = Date.now() }
@@ -54,11 +58,11 @@ export function App() {
     document.addEventListener('visibilitychange', visibility)
     const timer = setInterval(() => {
       const { name } = current.current
-      const playing = name === 'home' || name === 'game' || name === 'reward' || name === 'stickers'
+      const playing = name === 'home' || name === 'age' || name === 'game' || name === 'reward' || name === 'stickers'
       if (!playing || document.hidden || Date.now() - lastTouch.current > IDLE_MS) return
       trackUsage(TICK_SECONDS)
       // 不打断正在玩的一关，也让孩子看完新贴纸
-      if (name === 'home' || name === 'stickers') {
+      if (name === 'home' || name === 'age' || name === 'stickers') {
         const next = orRest(current.current)
         if (next !== current.current) setScreen(next)
       }
@@ -76,20 +80,22 @@ export function App() {
     case 'start':
       return <StartScreen onStart={home} onInstall={() => setScreen({ name: 'install', back: 'start' })} />
     case 'home':
-      return <HomeScreen onPlay={play} onStickers={() => go({ name: 'stickers' })} onParent={() => setScreen({ name: 'parent' })} />
+      return <HomeScreen onAge={openAge} onStickers={() => go({ name: 'stickers' })} onParent={() => setScreen({ name: 'parent' })} />
+    case 'age':
+      return <AgeScreen age={screen.age} onPlay={play} onHome={home} />
     case 'stickers':
       return <StickersScreen onHome={home} />
     case 'game':
       return (
         <GameScreen
-          key={screen.run} id={screen.id} onExit={home}
+          key={screen.run} id={screen.id} onExit={() => openAge(ageOf(screen.id))}
           onFinish={(sticker) => setScreen({ name: 'reward', id: screen.id, sticker })}
         />
       )
     case 'reward':
       return (
         <RewardScreen
-          stickerId={screen.sticker} onAgain={() => play(screen.id)} onHome={home}
+          stickerId={screen.sticker} onAgain={() => play(screen.id)} onHome={() => openAge(ageOf(screen.id))}
           onStickers={() => go({ name: 'stickers' })}
         />
       )

@@ -41,11 +41,18 @@ if (isMainThread) {
   })))
 
   // 每轮每句只试一次；没通过的换个语速进下一轮
+  // 诗句和英文念得慢一点，方便跟读
+  const verses = new Set(JSON.parse(readFileSync(here('../../src/data/poems.json'), 'utf8')).flatMap((p) => p.lines))
+  const slower = (text) => (verses.has(text) ? 0.88 : /^[\x20-\x7e]+$/.test(text) ? 0.92 : 1)
   const isNumber = (key) => NUMBERS.includes(key)
-  for (const speed of [0.88, 0.94, 0.82, 0.97, 0.8, 0.9, 0.86, 1]) {
+  const { unreadable } = await import('./speak.mjs')
+  const unknown = clauses.flatMap(([, text]) => unreadable(text))
+  if (unknown.length) throw new Error(`模型不认识：${[...new Set(unknown)].join(' ')}，请补到 lexicon-extra.txt`)
+  for (const [i, speed] of [0.88, 0.94, 0.82, 0.97, 0.8, 0.9, 0.86, 1].entries()) {
+    const bare = i % 2 === 1
     const todo = clauses.filter(([key]) => !isNumber(key) && (!done[key] || done[key].errors))
     if (!todo.length) break
-    await run(todo.sort(() => Math.random() - 0.5).map((c) => ({ item: c, speed })))
+    await run(todo.sort(() => Math.random() - 0.5).map((c) => ({ item: c, speed: speed * slower(c[1]), bare })))
     writeFileSync(cachePath, JSON.stringify(done))
     console.log(`语速 ${speed} 之后还有 ${clauses.filter(([key]) => !isNumber(key) && done[key].errors).length} 句没通过`)
   }
@@ -61,5 +68,5 @@ if (isMainThread) {
   const pcmDir = here(`./wav/${sid}/pcm/`)
   mkdirSync(pcmDir, { recursive: true })
   const pack = (key, r) => ({ key, pcm: Buffer.from(Int16Array.from(r.samples, (v) => v * 32767).buffer), mp3: toMp3(r.samples, RATE, 32), seconds: r.samples.length / RATE, errors: r.errors, heard: r.heard })
-  parentPort.on('message', ({ item, speed }) => parentPort.postMessage([pack(item[0], speakAlone(item[1], sid, speed))]))
+  parentPort.on('message', ({ item, speed, bare }) => parentPort.postMessage([pack(item[0], speakAlone(item[1], sid, speed, bare))]))
 }

@@ -23,7 +23,9 @@ interface Props {
 export function GameScreen({ id, onExit, onFinish }: Props) {
   const game = GAMES[id]
   const seen = useRef(new Set<string>())
-  const makeQuestion = () => {
+  const [round] = useState(() => game.makeRound?.(getState().games[id].rounds))
+  const makeQuestion = (n: number) => {
+    if (round) return round[n]
     const { level } = getState().games[id]
     let q = game.generate(level)
     for (let i = 0; i < 20 && seen.current.has(game.key(q)); i++) q = game.generate(level)
@@ -32,10 +34,11 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
   }
 
   const [index, setIndex] = useState(0)
-  const [q, setQ] = useState(makeQuestion)
+  const [q, setQ] = useState(() => makeQuestion(0))
   const [phase, setPhase] = useState<Phase>('ask')
   const [mood, setMood] = useState<Mood>('idle')
   const [leaving, setLeaving] = useState(false)
+  const [replay, setReplay] = useState(0)
   const [voiceOk, setVoiceOk] = useState(canSpeak)
   const wrongs = useRef(0)
   const answered = useRef(false)
@@ -47,7 +50,10 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
     return () => { alive.current = false; off(); stopSpeaking() }
   }, [])
 
+  const ask = () => { if (game.readsItself?.(q)) setReplay((n) => n + 1); else void say(game.prompt(q)) }
+
   useEffect(() => {
+    if (game.readsItself?.(q)) return
     const timer = setTimeout(() => void say(game.prompt(q)), 400)
     return () => clearTimeout(timer)
   }, [game, q])
@@ -58,14 +64,14 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
     setPhase('done')
     setMood('happy')
     sfx.right()
-    recordAnswer(id, wrongs.current === 0)
+    if (!game.isPractice?.(q)) recordAnswer(id, wrongs.current === 0)
     await Promise.all([say(game.praise(q)), new Promise((r) => setTimeout(r, 1400))])
     if (!alive.current) return
     if (index + 1 === QUESTIONS_PER_ROUND) return onFinish(completeRound(id))
     answered.current = false
     wrongs.current = 0
     setIndex(index + 1)
-    setQ(makeQuestion())
+    setQ(makeQuestion(index + 1))
     setPhase('ask')
     setMood('idle')
   }
@@ -74,7 +80,7 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
     wrongs.current += 1
     sfx.oops()
     setMood('think')
-    if (wrongs.current >= 2 && !game.selfReveal) {
+    if (wrongs.current >= 2 && !(game.selfReveal || game.isSelfRevealing?.(q))) {
       stopSpeaking()
       setPhase('reveal')
       const line = game.reveal(q)
@@ -84,7 +90,7 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
   }
 
   const Board = game.Board
-  const Backdrop = BACKDROPS[id]
+  const Backdrop = BACKDROPS[game.backdrop]
   return (
     <main className={`screen game game-${id}`}>
       <Backdrop />
@@ -97,18 +103,18 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
             <li key={i} className={i < index || (i === index && phase === 'done') ? 'is-done' : i === index ? 'is-now' : ''} />
           ))}
         </ol>
-        <Tap label="再听一遍" className="bird-button" disabled={phase !== 'ask'} onTap={() => void say(game.prompt(q))}>
+        <Tap label="再听一遍" className="bird-button" disabled={phase !== 'ask'} onTap={ask}>
           <Bird mood={mood} />
           <span className="bird-sound"><SoundIcon /></span>
         </Tap>
       </header>
       {!voiceOk && <p className="caption">{plainText(game.prompt(q))}</p>}
       <section className="board">
-        <Board key={index} q={q} phase={phase} onRight={onRight} onWrong={onWrong} />
+        <Board key={index} q={q} phase={phase} onRight={onRight} onWrong={onWrong} replay={replay} />
       </section>
       {leaving && (
         <div className="overlay" role="dialog" aria-label="要回家吗">
-          <Tap label="继续玩" className="big-round is-go" onTap={() => { setLeaving(false); void say(game.prompt(q)) }}><PlayIcon /></Tap>
+          <Tap label="继续玩" className="big-round is-go" onTap={() => { setLeaving(false); ask() }}><PlayIcon /></Tap>
           <Tap label="回家" className="big-round" onTap={onExit}><HomeIcon /></Tap>
         </div>
       )}

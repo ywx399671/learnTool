@@ -15,9 +15,9 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['apple-touch-icon.png', 'icon.svg'],
       manifest: {
-        name: '啾啾乐园',
-        short_name: '啾啾乐园',
-        description: '4–6 岁学前互动小游戏',
+        name: 'JOJO乐园',
+        short_name: 'JOJO乐园',
+        description: '5–6 岁学前互动小游戏',
         lang: 'zh-CN',
         display: 'standalone',
         orientation: 'any',

@@ -21,6 +21,7 @@ function ListenBoard({ q, phase, onRight, onWrong }: BoardProps<ListenQuestion>)
 export const listenGame: GameDef<ListenQuestion> = {
   id: 'listen',
   name: '听音找图',
+  backdrop: 'quiet',
   generate: makeListen,
   key: (q) => q.answer.word,
   prompt: listenPrompt,

@@ -10,7 +10,7 @@ export function StartScreen({ onStart, onInstall }: { onStart: () => void; onIns
   return (
     <main className="screen start">
       <Meadow />
-      <h1>啾啾乐园</h1>
+      <h1>JOJO乐园</h1>
       <Bird className="start-bird" />
       {/* 用原生 click：iPad 只有在真正的点击里才允许开始播放声音 */}
       <button

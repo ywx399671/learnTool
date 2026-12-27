@@ -9,7 +9,8 @@ export function createTts(threads = 4) {
     model: {
       kokoro: {
         model: `${m}/model.onnx`, voices: `${m}/voices.bin`, tokens: `${m}/tokens.txt`,
-        lexicon: `${m}/lexicon-us-en.txt,${m}/lexicon-zh.txt`,
+        // 模型遇到词典里没有的词会直接跳过，缺的词补在 lexicon-extra.txt
+        lexicon: `${fileURLToPath(new URL('./lexicon-extra.txt', import.meta.url))},${m}/lexicon-us-en.txt,${m}/lexicon-zh.txt`,
       },
       numThreads: threads, provider: 'cpu', debug: false,
     },

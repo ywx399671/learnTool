@@ -4,11 +4,11 @@
  */
 export interface Clause { key: string; text: string; pause: number }
 
-const PAUSES: Record<string, number> = { '，': 0.04, '：': 0.2, '。': 0.22, '！': 0.18, '？': 0.25 }
+const PAUSES: Record<string, number> = { '，': 0.04, '：': 0.2, '。': 0.22, '！': 0.18, '？': 0.25, '.': 0.25, '!': 0.25, '?': 0.3 }
 
 export const splitClauses = (line: string): Clause[] =>
   line.split('|').filter(Boolean).map((text) => ({
-    key: text.replace(/[，：。！？]/g, ''),
+    key: text.replace(/[，：。！？《》.,!?]/g, ''),
     text,
     pause: PAUSES[text.slice(-1)] ?? 0.15,
   }))

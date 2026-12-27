@@ -4,10 +4,9 @@ import type { Level } from '../lib/state'
 
 export type ColorDef = (typeof data.colors)[number]
 export type ShapeDef = (typeof data.shapes)[number]
-export type SortRule = 'color' | 'shape' | 'both'
 export interface Piece { id: number; color: ColorDef; shape: ShapeDef }
-export interface Bin { id: number; color?: ColorDef; shape?: ShapeDef }
-export interface ShapesQuestion { rule: SortRule; bins: Bin[]; pieces: Piece[] }
+export type Bin = Piece
+export interface ShapesQuestion { bins: Bin[]; pieces: Piece[] }
 
 /** 红绿色弱的孩子分不清的颜色不同时出现 */
 function twoColors(): ColorDef[] {
@@ -18,53 +17,22 @@ function twoColors(): ColorDef[] {
   }
 }
 
-export const fits = (piece: Piece, bin: Bin) =>
-  (!bin.color || bin.color.id === piece.color.id) && (!bin.shape || bin.shape.id === piece.shape.id)
+export const fits = (piece: Piece, bin: Bin) => bin.color.id === piece.color.id && bin.shape.id === piece.shape.id
 
+/** 5 岁 形状颜色：颜色和形状都要对得上，盒子和图形逐级变多 */
 export function makeShapes(level: Level): ShapesQuestion {
   const colors = twoColors()
   const shapes = sample(data.shapes, 2)
-  let rule: SortRule
-  let bins: Omit<Bin, 'id'>[]
-  let pieces: Omit<Piece, 'id'>[]
-
-  if (level === 1) {
-    rule = 'color'
-    bins = colors.map((color) => ({ color }))
-    const extra = pick(colors)
-    pieces = [...colors, extra, pick(colors)].map((color) => ({ color, shape: shapes[0] }))
-  } else if (level === 2) {
-    rule = 'shape'
-    bins = shapes.map((shape) => ({ shape }))
-    pieces = [...shapes, pick(shapes), pick(shapes)].map((shape) => ({ shape, color: pick(colors) }))
-  } else {
-    rule = 'both'
-    const combos = shuffle(colors.flatMap((color) => shapes.map((shape) => ({ color, shape }))))
-    const used = combos.slice(0, level === 3 ? 3 : 4)
-    bins = used
-    pieces = [...used, pick(used), ...(level === 4 ? [pick(used)] : [])].map((c) => ({ ...c }))
-  }
-  return {
-    rule,
-    bins: bins.map((b, id) => ({ ...b, id })),
-    pieces: shuffle(pieces).map((p, id) => ({ ...p, id })),
-  }
+  const combos = shuffle(colors.flatMap((color) => shapes.map((shape) => ({ color, shape }))))
+  const bins = combos.slice(0, level === 1 ? 2 : level === 2 ? 3 : 4)
+  const count = level === 1 ? 4 : level === 2 ? 5 : level === 3 ? 5 : 6
+  const pieces = [...bins, ...Array.from({ length: count - bins.length }, () => pick(bins))]
+  return { bins: bins.map((b, id) => ({ ...b, id })), pieces: shuffle(pieces).map((p, id) => ({ ...p, id })) }
 }
 
-const describePiece = (rule: SortRule, p: Piece) =>
-  rule === 'color' ? `${p.color.name}的` : rule === 'shape' ? p.shape.name : `${p.color.name}的${p.shape.name}`
-
-export const shapesPrompt = (q: ShapesQuestion) =>
-  ({
-    color: '按颜色分一分，把一样颜色的放在一起。',
-    shape: '按形状分一分，把一样形状的放在一起。',
-    both: '看清楚颜色和形状，把它们送回家。',
-  })[q.rule]
-
-export const shapesHint = (rule: SortRule) =>
-  ({ color: '再看看，它是什么颜色？', shape: '再看看，它是什么形状？', both: '再看看，颜色和形状都要一样。' })[rule]
-
+export const SHAPES_PROMPT = '看清楚颜色和形状，把它们送回家。'
+export const SHAPES_HINT = '再看看，颜色和形状都要一样。'
+export const shapesReveal = (p: Piece) => `看，${p.color.name}的${p.shape.name}放在这里。`
 export const binLine = (bin: Bin) => `这是${binName(bin)}的盒子。`
-export const binName = (bin: Bin) => [bin.color?.name, bin.shape?.name].filter(Boolean).join('的')
-export const shapesReveal = (rule: SortRule, p: Piece) => `看，${describePiece(rule, p)}放在这里。`
+export const binName = (bin: Bin) => `${bin.color.name}的${bin.shape.name}`
 export const SHAPES_PRAISE = '全部放好啦，摆得真整齐！'

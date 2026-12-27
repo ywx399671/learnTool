@@ -245,7 +245,7 @@ const QuietRoom = memo(function QuietRoom() {
 /** 找规律：草地抬高一些，铁轨整条都落在草地上 */
 const Railway = () => <Meadow raised />
 
-export const BACKDROPS = { count: GardenTable, shapes: Playroom, listen: QuietRoom, pattern: Railway }
+export const BACKDROPS = { table: GardenTable, playroom: Playroom, quiet: QuietRoom, railway: Railway, meadow: Meadow }
 
 /** 地面上的柔和投影 */
 const Ground = ({ id, rx = 84, cx = 100 }: { id: string; rx?: number; cx?: number }) => (
@@ -407,3 +407,33 @@ export const Train = () => (
     <path d="M38 171h58" stroke="#B9C6CF" strokeWidth="4" strokeLinecap="round" />
   </svg>
 )
+
+const BALLOONS = {
+  5: { a: '#FF8A5C', b: '#E5432F', c: '#A92A18', stripe: '#FFD95A' },
+  6: { a: '#6DB7F5', b: '#2B78D4', c: '#164C92', stripe: '#B9F0C0' },
+}
+
+/** 首页的热气球，球面上是年龄 */
+export const Balloon = ({ number }: { number: 5 | 6 }) => {
+  const c = BALLOONS[number]
+  const id = `balloon-${number}`
+  return (
+    <svg viewBox="0 0 240 320" aria-hidden="true">
+      <defs>
+        <radialGradient id={id} cx=".36" cy=".26" r=".85"><stop offset="0" stopColor={c.a} /><stop offset=".55" stopColor={c.b} /><stop offset="1" stopColor={c.c} /></radialGradient>
+        <linearGradient id={`${id}-basket`} x2="0" y2="1"><stop offset="0" stopColor="#E3B273" /><stop offset="1" stopColor="#8F5A28" /></linearGradient>
+        <clipPath id={`${id}-clip`}><path d="M120 8c62 0 108 44 108 102 0 50-40 82-72 112H84C52 192 12 160 12 110 12 52 58 8 120 8z" /></clipPath>
+      </defs>
+      <path d="M88 222 98 268M152 222l-10 46M108 224l4 44M132 224l-4 44" stroke="#7A4A22" strokeWidth="4" />
+      <path d="M120 8c62 0 108 44 108 102 0 50-40 82-72 112H84C52 192 12 160 12 110 12 52 58 8 120 8z" fill={`url(#${id})`} />
+      <g clipPath={`url(#${id}-clip)`} fill={c.stripe} opacity=".85">
+        <path d="M120 0C60 20 44 80 52 130s28 80 40 100H66C40 200-6 160 0 100S60 0 120 0zM120 0c60 20 76 80 68 130s-28 80-40 100h26c26-30 72-70 66-130S180 0 120 0z" opacity=".55" />
+      </g>
+      <path d="M50 66c10-24 30-38 50-42" stroke="#fff" strokeWidth="11" strokeLinecap="round" fill="none" opacity=".55" />
+      <text x="120" y="156" textAnchor="middle" fontSize="128" fontWeight="800" fill="#fff" stroke={c.c} strokeWidth="9" paintOrder="stroke" strokeLinejoin="round">{number}</text>
+      <path d="M82 220h76l-4 12H86z" fill={c.c} />
+      <path d="M90 266h60l-6 44q-1 6-8 6h-32q-7 0-8-6z" fill={`url(#${id}-basket)`} /><rect x="86" y="260" width="68" height="13" rx="6" fill="#C98A4E" />
+      <path d="M94 284h52M96 298h48" stroke="#6E4320" strokeWidth="3" opacity=".6" />
+    </svg>
+  )
+}

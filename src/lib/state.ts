@@ -1,9 +1,12 @@
 import stickerList from '../data/stickers.json'
 
-export const GAME_IDS = ['count', 'shapes', 'listen', 'pattern'] as const
+export const GAME_IDS = [
+  'count', 'shapes', 'pattern', 'odd', 'listen', 'poem5', 'words', 'colors',
+  'sum', 'bond', 'sudoku', 'matrix', 'hanzi', 'poem6', 'letters', 'sentences',
+] as const
 export type GameId = (typeof GAME_IDS)[number]
+export type Age = 5 | 6
 export type Level = 1 | 2 | 3 | 4
-export type AgeBand = '4-5' | '5-6'
 
 export const SESSION_OPTIONS = [10, 15, 20, 30, 0] as const // 0 = 不提醒
 export const REST_MS = 10 * 60_000
@@ -19,9 +22,8 @@ export interface GameProgress {
 }
 
 export interface AppState {
-  version: 1
+  version: 2
   settings: {
-    ageBand: AgeBand
     autoLevel: boolean
     sessionMinutes: number
     voice: boolean
@@ -37,19 +39,15 @@ export interface AppState {
   }
 }
 
-export const startLevel = (band: AgeBand): Level => (band === '4-5' ? 1 : 3)
-
-const freshProgress = (level: Level): GameProgress => ({
-  level, rightStreak: 0, wrongStreak: 0, rounds: 0, questions: 0, firstTry: 0,
+const freshProgress = (): GameProgress => ({
+  level: 1, rightStreak: 0, wrongStreak: 0, rounds: 0, questions: 0, firstTry: 0,
 })
 
 export function initialState(): AppState {
   return {
-    version: 1,
-    settings: { ageBand: '4-5', autoLevel: true, sessionMinutes: 15, voice: true, sfx: true },
-    games: {
-      count: freshProgress(1), shapes: freshProgress(1), listen: freshProgress(1), pattern: freshProgress(1),
-    },
+    version: 2,
+    settings: { autoLevel: true, sessionMinutes: 15, voice: true, sfx: true },
+    games: Object.fromEntries(GAME_IDS.map((id) => [id, freshProgress()])) as Record<GameId, GameProgress>,
     stickers: {},
     usage: { days: {}, sessionSeconds: 0, lastActiveAt: 0, restUntil: 0 },
   }
@@ -121,7 +119,7 @@ const flag = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fa
 
 export const looksLikeBackup = (raw: unknown) => {
   const r = obj(raw)
-  return r.version === 1 && 'settings' in r && 'games' in r && 'stickers' in r
+  return (r.version === 1 || r.version === 2) && 'settings' in r && 'games' in r && 'stickers' in r
 }
 
 /** 读取存档或导入文件时，逐项校验，坏数据回到默认值 */
@@ -131,7 +129,6 @@ export function normalize(raw: unknown): AppState {
   const s = obj(r.settings)
   const minutes = s.sessionMinutes as number
   base.settings = {
-    ageBand: s.ageBand === '5-6' ? '5-6' : '4-5',
     autoLevel: flag(s.autoLevel, true),
     sessionMinutes: (SESSION_OPTIONS as readonly number[]).includes(minutes) ? minutes : 15,
     voice: flag(s.voice, true),
@@ -140,9 +137,10 @@ export function normalize(raw: unknown): AppState {
   for (const id of GAME_IDS) {
     const g = obj(obj(r.games)[id])
     const questions = count(g.questions)
-    const level = count(g.level)
+    // 旧版的等级是按 4–6 岁排的，和现在对不上，从第 1 级重新开始；做题记录保留
+    const level = r.version === 2 ? count(g.level) : 1
     base.games[id] = {
-      level: level >= 1 && level <= 4 ? (level as Level) : startLevel(base.settings.ageBand),
+      level: level >= 1 && level <= 4 ? (level as Level) : 1,
       rightStreak: Math.min(count(g.rightStreak), 2),
       wrongStreak: Math.min(count(g.wrongStreak), 1),
       rounds: count(g.rounds),

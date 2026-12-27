@@ -1,0 +1,56 @@
+[
+  { "id": "yonge", "age": 5, "title": "咏鹅", "author": "唐，骆宾王", "lines": ["鹅，鹅，鹅，", "曲项向天歌。", "白毛浮绿水，", "红掌拨清波。"],
+    "meaning": "大白鹅伸着弯弯的脖子唱歌，在绿绿的水里游来游去。", "scene": ["goose", "goose", "river"],
+    "asks": [
+      { "text": "这首诗说的是哪种小动物？", "answer": "goose", "others": ["🐤", "🐸"], "line": 0 },
+      { "text": "大白鹅在哪里游来游去？", "answer": "river", "others": ["mountain", "house"], "line": 2 }
+    ] },
+  { "id": "hua", "age": 5, "title": "画", "author": "古诗", "lines": ["远看山有色，", "近听水无声。", "春去花还在，", "人来鸟不惊。"],
+    "meaning": "这是一幅画。画里的水没有声音，花不会落，小鸟也不怕人。", "scene": ["mountain", "🌸", "bird"],
+    "asks": [
+      { "text": "远远地看过去，有颜色的是什么？", "answer": "mountain", "others": ["boat", "house"], "line": 0 },
+      { "text": "人走过来，谁也不害怕？", "answer": "bird", "others": ["🐶", "🐟"], "line": 3 }
+    ] },
+  { "id": "chunxiao", "age": 5, "title": "春晓", "author": "唐，孟浩然", "lines": ["春眠不觉晓，", "处处闻啼鸟。", "夜来风雨声，", "花落知多少。"],
+    "meaning": "春天的早上醒来，到处都是小鸟在叫。昨天夜里下了雨，花落了好多。", "scene": ["🌸", "bird", "🌸"],
+    "asks": [
+      { "text": "早上醒来，听见谁在叫？", "answer": "bird", "others": ["🐸", "🐶"], "line": 1 },
+      { "text": "夜里刮风下雨，什么落下来了？", "answer": "🌸", "others": ["🍎", "⭐"], "line": 3 }
+    ] },
+  { "id": "jingyesi", "age": 5, "title": "静夜思", "author": "唐，李白", "lines": ["床前明月光，", "疑是地上霜。", "举头望明月，", "低头思故乡。"],
+    "meaning": "夜里月亮很亮，诗人抬头看着月亮，低下头，想家了。", "scene": ["house", "🌙", "🌳"],
+    "asks": [
+      { "text": "诗人抬起头，看见了什么？", "answer": "🌙", "others": ["☀️", "🌈"], "line": 2 },
+      { "text": "诗人低下头，在想什么地方？", "answer": "house", "others": ["mountain", "boat"], "line": 3 }
+    ] },
+  { "id": "minnong", "age": 5, "title": "悯农", "author": "唐，李绅", "lines": ["锄禾日当午，", "汗滴禾下土。", "谁知盘中餐，", "粒粒皆辛苦。"],
+    "meaning": "农民伯伯在大太阳下面干活，流了好多汗。每一粒米饭都很辛苦，我们不要浪费。", "scene": ["rice", "☀️", "rice"],
+    "asks": [
+      { "text": "农民伯伯干活的时候，天上有什么？", "answer": "☀️", "others": ["🌙", "🌈"], "line": 0 },
+      { "text": "碗里的米饭，是从哪里来的？", "answer": "rice", "others": ["🍄", "🍓"], "line": 2 }
+    ] },
+  { "id": "shancun", "age": 5, "title": "山村咏怀", "author": "宋，邵雍", "lines": ["一去二三里，", "烟村四五家。", "亭台六七座，", "八九十枝花。"],
+    "meaning": "一路走过去，看见了小村子，看见了亭子，还有好多漂亮的花。诗里藏着一到十。", "scene": ["house", "🌳", "🌸"],
+    "asks": [
+      { "text": "诗里说的四五家，是什么？", "answer": "house", "others": ["boat", "🚗"], "line": 1 },
+      { "text": "诗里说的八九十枝，是什么？", "answer": "🌸", "others": ["🍄", "🥕"], "line": 3 }
+    ] },
+  { "id": "guanquelou", "age": 6, "title": "登鹳雀楼", "author": "唐，王之涣", "lines": ["白日依山尽，", "黄河入海流。", "欲穷千里目，", "更上一层楼。"],
+    "meaning": "太阳落到山后面，黄河流向大海。想看得更远，就要站得更高。", "scene": ["mountain", "☀️", "tower"],
+    "asks": [{ "text": "想要看得更远，要爬上哪里？", "answer": "tower", "others": ["boat", "🍄"], "line": 3 }] },
+  { "id": "jiangxue", "age": 6, "title": "江雪", "author": "唐，柳宗元", "lines": ["千山鸟飞绝，", "万径人踪灭。", "孤舟蓑笠翁，", "独钓寒江雪。"],
+    "meaning": "天很冷，下着雪，小鸟和行人都不见了，只有一位老爷爷在船上钓鱼。", "scene": ["mountain", "⛄", "boat"],
+    "asks": [{ "text": "老爷爷一个人在哪里钓鱼？", "answer": "boat", "others": ["house", "tower"], "line": 2 }] },
+  { "id": "lushan", "age": 6, "title": "望庐山瀑布", "author": "唐，李白", "lines": ["日照香炉生紫烟，", "遥看瀑布挂前川。", "飞流直下三千尺，", "疑是银河落九天。"],
+    "meaning": "大瀑布从很高的山上冲下来，好像天上的银河落下来了。", "scene": ["mountain", "waterfall", "🌳"],
+    "asks": [{ "text": "诗人看见从高山上冲下来的，是什么？", "answer": "waterfall", "others": ["🌈", "bird"], "line": 1 }] },
+  { "id": "baidicheng", "age": 6, "title": "早发白帝城", "author": "唐，李白", "lines": ["朝辞白帝彩云间，", "千里江陵一日还。", "两岸猿声啼不住，", "轻舟已过万重山。"],
+    "meaning": "早上坐船出发，船跑得飞快，两边的猴子还在叫，小船已经过了好多座山。", "scene": ["mountain", "boat", "🐵"],
+    "asks": [{ "text": "河的两边，是谁一直在叫？", "answer": "🐵", "others": ["🐸", "🐶"], "line": 2 }] },
+  { "id": "jueju", "age": 6, "title": "绝句", "author": "唐，杜甫", "lines": ["两个黄鹂鸣翠柳，", "一行白鹭上青天。", "窗含西岭千秋雪，", "门泊东吴万里船。"],
+    "meaning": "黄色的小鸟在柳树上唱歌，白色的大鸟飞上蓝天，门外停着远方来的船。", "scene": ["bird", "🌳", "boat"],
+    "asks": [{ "text": "在柳树上唱歌的，是谁？", "answer": "bird", "others": ["🐵", "🐸"], "line": 0 }] },
+  { "id": "cunju", "age": 6, "title": "村居", "author": "清，高鼎", "lines": ["草长莺飞二月天，", "拂堤杨柳醉春烟。", "儿童散学归来早，", "忙趁东风放纸鸢。"],
+    "meaning": "春天来了，小草长高了，孩子们放学回来，赶快去放风筝。", "scene": ["🌳", "kite", "house"],
+    "asks": [{ "text": "放学以后，孩子们在玩什么？", "answer": "kite", "others": ["⚽", "🚲"], "line": 3 }] }
+]

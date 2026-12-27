@@ -1,10 +1,11 @@
 import { get, set } from 'idb-keyval'
 import { useSyncExternalStore } from 'react'
 import {
-  addUsage, applyAnswer, chooseSticker, initialState, normalize, REST_MS, startLevel,
-  type AgeBand, type AppState, type GameId, type Level,
+  addUsage, applyAnswer, chooseSticker, initialState, normalize, REST_MS,
+  type AppState, type GameId, type Level,
 } from './state'
 
+// 存档位置沿用旧名字，改了会丢掉已有的进度
 const KEY = 'jiujiu-park'
 let state = initialState()
 let storageOk = true
@@ -87,16 +88,6 @@ export function setLevel(id: GameId, level: Level) {
   update({ ...state, games: { ...state.games, [id]: { ...state.games[id], level, rightStreak: 0, wrongStreak: 0 } } })
 }
 
-export function setAgeBand(ageBand: AgeBand) {
-  const level = startLevel(ageBand)
-  const reset = (id: GameId) => ({ ...state.games[id], level, rightStreak: 0, wrongStreak: 0 })
-  update({
-    ...state,
-    settings: { ...state.settings, ageBand },
-    games: { count: reset('count'), shapes: reset('shapes'), listen: reset('listen'), pattern: reset('pattern') },
-  })
-}
-
 export const trackUsage = (seconds: number) => update(addUsage(state, seconds, new Date()))
 
 export const startRest = () =>
@@ -110,5 +101,4 @@ export const replaceState = (raw: unknown) => update(normalize(raw))
 export function resetProgress() {
   const { settings } = state
   update({ ...initialState(), settings })
-  setAgeBand(settings.ageBand)
 }

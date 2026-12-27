@@ -27,25 +27,50 @@ function distance(a, b) {
 
 // 模型会念错的多音字和“一”的变调：换成声调正确的同音字再念
 const RESPELL = [
-  [/只/g, '支'], [/数一数/g, '属一属'], [/一起数/g, '一起属'], [/得到/g, '德到'],
-  [/一(?=[块辆样])/g, '移'], [/一(?=[朵张关节])/g, '亿'],
+  // 诗句
+  [/朝辞/g, '招辞'], [/万重山/g, '万虫山'], [/一行白鹭/g, '亿航白鹭'], [/一日还/g, '移日环'], [/依山尽/g, '依山近'],
+  [/门泊/g, '门伯'], [/汗滴/g, '汗低'], [/处处闻/g, '触触闻'], [/落(?=[了下])/g, '洛'],
+  [/数空格/g, '属控格'], [/空格/g, '控格'], [/只(?!有)/g, '支'], [/数一数/g, '属一属'], [/一起数/g, '一起属'], [/得到/g, '德到'],
+  [/一(?=[块辆样去路位句粒竖])/g, '移'], [/一(?=[朵张关节层幅横])/g, '亿'], [/JOJO/g, 'joe joe'],
 ]
-export const respell = (text) => RESPELL.reduce((t, [from, to]) => t.replace(from, to), text)
+export const respell = (text) => RESPELL.reduce((t, [from, to]) => t.replace(from, to), text.replace(/[《》]/g, ''))
+
+const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8').split('\n').map((l) => l.trim().split(/\s+/)[0])
+const english = new Set([...read('./lexicon-extra.txt'), ...read('./models/tts/kokoro-multi-lang-v1_1/lexicon-us-en.txt')])
+/** 词典里没有的字和词会被模型悄悄跳过，先找出来 */
+export const unreadable = (text) => {
+  const t = respell(text)
+  return [...(t.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => !english.has(w)), ...[...t.replace(/[^\p{Script=Han}]/gu, '')].filter((c) => !sounds.has(c))]
+}
 
 const silence = { samples: new Float32Array(0), pause: 0.4 }
 const hear = (clips) => asr({ samples: join([silence, ...clips.map((samples) => ({ samples, pause: 0.35 }))], RATE), sampleRate: RATE })
 
+/** 整句都是英文：用美式女声念，按字母比对 */
+export const isEnglish = (text) => /^[\x20-\x7e]+$/.test(text)
+const ENGLISH_VOICE = 1
+const letters = (text) => [...text.toLowerCase().replace(/[^a-z]/g, '')]
+
 /** 听出来的和应该念的差几个音 */
 export function check(clips, text) {
   const heard = hear(clips)
-  return { heard, errors: distance(spell(heard), spell(respell(text))) }
+  if (isEnglish(text)) {
+    // 识别模型的英文拼写不太准，允许差一成半
+    const want = letters(text)
+    const off = distance(letters(heard), want)
+    return { heard, errors: off <= Math.ceil(want.length * 0.15) ? 0 : off }
+  }
+  // 识别结果可能写回原来的多音字（如“一日还”），两种写法对上一种就算对
+  const target = [respell(text).replace('joe joe', '皱皱'), text]
+  return { heard, errors: Math.min(...target.map((t) => distance(spell(heard), spell(t)))) }
 }
 
-const say = (text, sid, speed) => tts.generate({ text, sid, speed }).samples
+const say = (text, sid, speed) => tts.generate({ text, sid: isEnglish(text) ? ENGLISH_VOICE : sid, speed }).samples
 
 /** 一整句直接念 */
-export function speakAlone(text, sid, speed) {
-  const samples = polish(say(respell(text), sid, speed), RATE)
+export function speakAlone(text, sid, speed, bare = false) {
+  // bare：去掉句尾标点再念，有些句子这样结尾更干净
+  const samples = polish(say(respell(bare ? text.replace(/[，。！？.,!?]$/, '') : text), sid, speed), RATE)
   return { samples, ...check([samples], text) }
 }
 

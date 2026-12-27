@@ -2,58 +2,11 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { sfx } from '../lib/sfx'
 import { say, stopSpeaking } from '../lib/speech'
 import {
-  binLine, binName, fits, makeShapes, SHAPES_PRAISE, shapesHint, shapesPrompt, shapesReveal, type Bin, type Piece, type ShapesQuestion,
+  binLine, binName, fits, makeShapes, SHAPES_HINT, SHAPES_PRAISE, SHAPES_PROMPT, shapesReveal, type Bin, type Piece, type ShapesQuestion,
 } from '../questions/shapes'
+import { Shape } from '../ui/Shape'
 import { isPalm, Tap } from '../ui/Tap'
 import type { BoardProps, GameDef } from './types'
-
-const PATHS: Record<string, string> = {
-  circle: 'M50 8a42 42 0 1 1 0 84 42 42 0 0 1 0-84z',
-  square: 'M18 12h64a6 6 0 0 1 6 6v64a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z',
-  triangle: 'M45 13a6 6 0 0 1 10 0l36 66a6 6 0 0 1-5 9H14a6 6 0 0 1-5-9z',
-  star: 'M50 7l13 27 30 4-22 21 5 30-26-14-26 14 5-30L7 38l30-4z',
-}
-
-/** 上了漆的立体木块；光泽只加在边缘和左上角，中间保持原色，方便认颜色 */
-function Shape({ id, fill, outline }: { id: string; fill: string; outline?: boolean }) {
-  const d = PATHS[id]
-  if (outline) {
-    return (
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <path d={d} fill={fill} stroke="#24384A" strokeWidth="4" strokeDasharray="9 7" strokeLinejoin="round" />
-      </svg>
-    )
-  }
-  const clip = `shape-${id}`
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <defs>
-        <clipPath id={clip}><path d={d} /></clipPath>
-        <linearGradient id="shape-gloss" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".45" /><stop offset=".42" stopColor="#fff" stopOpacity="0" />
-          <stop offset=".65" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".22" />
-        </linearGradient>
-      </defs>
-      <g transform="translate(0 5)"><path d={d} fill={fill} /><path d={d} fill="#000" opacity=".42" /></g>
-      <path d={d} fill={fill} />
-      <path d={d} fill="url(#shape-gloss)" />
-      <g clipPath={`url(#${clip})`} fill="none" strokeLinejoin="round">
-        <path d={d} stroke="#000" strokeOpacity=".2" strokeWidth="7" transform="translate(-1.500 -2)" />
-        <path d={d} stroke="#fff" strokeOpacity=".6" strokeWidth="5" transform="translate(1.500 2)" />
-      </g>
-    </svg>
-  )
-}
-
-/** 盒子上的标志：颜色是一团颜料，形状是虚线轮廓，两者都有就是涂色的形状 */
-function BinSign({ bin }: { bin: Bin }) {
-  if (bin.shape) return <Shape id={bin.shape.id} fill={bin.color?.hex ?? '#fff'} outline={!bin.color} />
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M50 10c16-8 22 8 34 14s8 20 6 30 0 24-14 28-18 12-32 8-18-2-26-14-14-18-8-32 6-22 18-26 12-2 22-8z" fill={bin.color!.hex} />
-    </svg>
-  )
-}
 
 const SNAP = 60
 const AT_REST = { x: 0, y: 0 }
@@ -102,11 +55,11 @@ function ShapesBoard({ q, phase, onRight, onWrong }: BoardProps<ShapesQuestion>)
     moveTo(piece.id, AT_REST)
     const n = (mistakes.current[piece.id] ?? 0) + 1
     mistakes.current[piece.id] = n
-    if (n < 2) return void onWrong(shapesHint(q.rule))
+    if (n < 2) return void onWrong(SHAPES_HINT)
     // 同一个图形放错两次：演示给孩子看
     flying.current.add(piece.id)
     void onWrong('')
-    await flyInto(piece, q.bins.find((b) => fits(piece, b))!, shapesReveal(q.rule, piece))
+    await flyInto(piece, q.bins.find((b) => fits(piece, b))!, shapesReveal(piece))
   }
 
   const binAt = (x: number, y: number): Bin | undefined => {
@@ -169,7 +122,7 @@ function ShapesBoard({ q, phase, onRight, onWrong }: BoardProps<ShapesQuestion>)
               disabled={phase === 'done'}
               onTap={() => tapBin(bin)}
             >
-              <span className="bin-sign"><BinSign bin={bin} /></span>
+              <span className="bin-sign"><Shape id={bin.shape.id} fill={bin.color.hex} /></span>
               <span className="bin-inside">
                 {q.pieces.filter((p) => placed[p.id] === bin.id).map((p) => (
                   <span key={p.id} className="bin-piece"><Shape id={p.shape.id} fill={p.color.hex} /></span>
@@ -214,9 +167,10 @@ function ShapesBoard({ q, phase, onRight, onWrong }: BoardProps<ShapesQuestion>)
 export const shapesGame: GameDef<ShapesQuestion> = {
   id: 'shapes',
   name: '形状颜色',
+  backdrop: 'playroom',
   generate: makeShapes,
-  key: (q) => q.bins.map((b) => `${b.color?.id}${b.shape?.id}`).sort().join() + q.pieces[0].shape.id,
-  prompt: shapesPrompt,
+  key: (q) => q.bins.map((b) => `${b.color.id}${b.shape.id}`).sort().join() + q.pieces[0].shape.id,
+  prompt: () => SHAPES_PROMPT,
   praise: () => SHAPES_PRAISE,
   reveal: () => null,
   selfReveal: true,

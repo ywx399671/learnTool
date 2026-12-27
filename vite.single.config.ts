@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-const FILE_NAME = '啾啾乐园.html'
+const FILE_NAME = 'JOJO乐园.html'
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 
 function singleFile(): Plugin {

@@ -25,23 +25,24 @@ function numberChoices(answer: number, howMany: number, max: number) {
   return Array.from({ length: howMany }, (_, i) => start + i)
 }
 
+/** 5 岁 数一数：从 3 个数到 10 个，最后一级散开摆 */
 export function makeCount(level: Level): CountQuestion {
-  if (level <= 3) {
-    const answer = level === 1 ? randInt(1, 5) : level === 2 ? randInt(2, 5) : randInt(5, 10)
-    const jitter = level === 2
-      ? Array.from({ length: answer }, () => ({
-          x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, r: Math.random() * 2 - 1,
-        }))
-      : []
-    const choices = numberChoices(answer, level === 1 ? 3 : 4, level === 3 ? 10 : 5)
-    return { kind: 'count', item: pick(items), total: answer, part: 0, answer, choices, jitter }
-  }
-  const total = randInt(3, 10)
+  const answer = level === 1 ? randInt(3, 6) : level === 2 ? randInt(4, 8) : randInt(5, 10)
+  const jitter = level === 4
+    ? Array.from({ length: answer }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, r: Math.random() * 2 - 1 }))
+    : []
+  const choices = numberChoices(answer, level === 1 ? 3 : 4, level === 1 ? 6 : level === 2 ? 8 : 10)
+  return { kind: 'count', item: pick(items), total: answer, part: 0, answer, choices, jitter }
+}
+
+/** 6 岁 加减法：先 5 以内，再到 10 以内 */
+export function makeSum(level: Level): CountQuestion {
+  const max = level === 1 ? 5 : level === 2 ? 7 : 10
+  const total = randInt(level === 4 ? 6 : 3, max)
   const part = randInt(1, total - 1)
   const kind = Math.random() < 0.5 ? 'add' : 'sub'
   const answer = kind === 'add' ? total : total - part
-  const item = pick(items)
-  return { kind, item, total, part, answer, choices: numberChoices(answer, 4, 10), jitter: [] }
+  return { kind, item: pick(items), total, part, answer, choices: numberChoices(answer, 4, Math.max(max, 5)), jitter: [] }
 }
 
 export function countPrompt(q: CountQuestion) {

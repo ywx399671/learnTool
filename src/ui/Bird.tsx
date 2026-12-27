@@ -18,7 +18,7 @@ const FLUFF = (() => {
   return { edge, down }
 })()
 
-/** 吉祥物“啾啾” */
+/** 吉祥物“JOJO” */
 export function Bird({ mood = 'idle', className = '' }: { mood?: Mood; className?: string }) {
   return (
     <svg viewBox="0 0 200 200" className={`bird bird-${mood} ${className}`} aria-hidden="true">
