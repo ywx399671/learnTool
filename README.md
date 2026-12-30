@@ -108,12 +108,22 @@ npm run build:single   # 生成 release/JOJO乐园.html
 
 语音是提前生成的 AI 人声，存在 `src/voice`，不联网也能播放。播放不了时才用系统语音。
 
-改了词语或台词后要补配音，否则那一句会退回系统语音（`npm test` 会提示缺哪些）。需要先准备一次：
+改了词语或台词后要补配音，否则那一句会退回系统语音（`npm test` 会提示缺哪些）。核对录音需要先准备一次：
 
 1. 在 `tools/voice` 里运行 `npm install`。
 2. 从 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases) 下载两个模型并解压：`kokoro-multi-lang-v1_1` 放到 `tools/voice/models/tts`，`sherpa-onnx-paraformer-zh-small-2024-03-09` 放到 `tools/voice/models/asr`。
 
-然后运行 `node tools/voice/make.mjs 声音编号`，它只补缺的句子，并用语音识别逐句核对；再运行 `node tools/voice/pack.mjs 声音编号 音调` 打包进应用。当前编号和音调见 `src/voice/clips.json`。
+现在用的是千问 Qwen3-TTS 1.7B（Apache 2.0 授权）设计的“幼儿园老师”，参考录音是 `tools/voice/qwen/ref.wav`。它需要显卡，所以在 Google Colab 的免费显卡上生成：
+
+1. 运行 `node tools/voice/qwen/notebook.mjs`，得到 `release/千问配音.ipynb`。
+2. 在 [Colab](https://colab.research.google.com) 上传这个笔记本，运行时类型选 T4 GPU，从上到下运行。先试听数字、英文和多音字，满意再生成全套。
+3. 把下载的 `qwen-voice.zip` 放到 `tools/voice/wav`，运行 `node tools/voice/qwen/import.mjs` 逐句核对。没通过的句子，重复第 1 步就只重念它们；人工听过没问题的，用 `--ok` 记为通过。
+4. 运行 `node tools/voice/pack.mjs qwen` 打包进应用。
+
+识别查不出声调，古诗、认字和多音字要人工听一遍。
+
+### 以前的声音（Kokoro）
+
+不需要显卡，在本机就能生成。运行 `node tools/voice/make.mjs 声音编号`，它只补缺的句子，并用语音识别逐句核对；再运行 `node tools/voice/pack.mjs 声音编号 音调` 打包进应用。当前编号和音调见 `src/voice/clips.json`。
 
 语音模型 Kokoro-82M-v1.1-zh 使用 Apache 2.0 授权。
-
