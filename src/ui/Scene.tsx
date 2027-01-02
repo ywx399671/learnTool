@@ -7,7 +7,7 @@ const DAY = { sky: C.sky, glow: C.glow, far: C.hillFar, mid: C.hillMid, near: C.
 const NIGHT = { sky: '#23395B', glow: '#2B4569', far: '#2E5270', mid: '#285A68', near: '#1F4A57' }
 const STARS = [[90, 90, 9], [230, 190, 6], [340, 70, 7], [470, 150, 5], [600, 60, 8], [720, 180, 6], [1120, 280, 7], [820, 90, 5], [1090, 70, 6], [150, 300, 6]]
 
-/** 乐园外景：远山、草地、树。开始页、首页、年龄页、休息页和户外的游戏共用 */
+/** 乐园外景：远山、草地、树。开始页、首页、休息页和户外的游戏共用 */
 export const Meadow = memo(function Meadow({ night = false, flags = false, low = false }: { night?: boolean; flags?: boolean; low?: boolean }) {
   const c = night ? NIGHT : DAY
   return (

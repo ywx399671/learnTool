@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { ageOf } from './games'
+import { gradeOf, STAGES, stageOf, type GradeId, type StageId } from './games'
 import { GameScreen } from './games/GameScreen'
 import { unlockAudio } from './lib/audio'
 import { say, stopSpeaking } from './lib/speech'
-import { restRemaining, sessionIsOver, type Age, type GameId } from './lib/state'
-import { endRest, getState, startRest, trackUsage } from './lib/store'
-import { AgeScreen } from './screens/AgeScreen'
+import { restRemaining, sessionIsOver, type GameId } from './lib/state'
+import { endRest, getState, startRest, trackUsage, type Reward } from './lib/store'
+import { GradeScreen } from './screens/GradeScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { InstallScreen } from './screens/InstallScreen'
+import { PetScreen } from './screens/PetScreen'
 import { ParentScreen } from './screens/ParentScreen'
 import { RestScreen } from './screens/RestScreen'
 import { RewardScreen } from './screens/RewardScreen'
@@ -16,11 +17,11 @@ import { StickersScreen } from './screens/StickersScreen'
 import { LINES } from './voice/lines'
 
 type Screen =
-  | { name: 'start' | 'home' | 'stickers' | 'rest' | 'parent' }
-  | { name: 'age'; age: Age }
+  | { name: 'start' | 'home' | 'stickers' | 'pet' | 'rest' | 'parent' }
+  | { name: 'grade'; grade: GradeId }
   | { name: 'install'; back: 'start' | 'parent' }
   | { name: 'game'; id: GameId; run: number }
-  | { name: 'reward'; id: GameId; sticker: string }
+  | { name: 'reward'; id: GameId; reward: Reward }
 
 const TICK_SECONDS = 5
 const IDLE_MS = 60_000
@@ -39,13 +40,19 @@ function orRest(next: Screen): Screen {
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'start' })
   const lastTouch = useRef(Date.now())
+  // 每个学段记住上次看的年级，回来时不用重选
+  const lastGrade = useRef(Object.fromEntries(STAGES.map((s) => [s.id, s.grades[0].id])) as Record<StageId, GradeId>)
   const current = useRef(screen)
   current.current = screen
 
   const go = (next: Screen) => setScreen(orRest(next))
   const play = (id: GameId) => go({ name: 'game', id, run: Date.now() })
   const home = () => go({ name: 'home' })
-  const openAge = (age: Age) => go({ name: 'age', age })
+  const openGrade = (grade: GradeId) => {
+    lastGrade.current[stageOf(grade).id] = grade
+    go({ name: 'grade', grade })
+  }
+  const openStage = (id: StageId) => openGrade(lastGrade.current[id])
 
   useEffect(() => {
     const touched = () => { lastTouch.current = Date.now() }
@@ -58,11 +65,11 @@ export function App() {
     document.addEventListener('visibilitychange', visibility)
     const timer = setInterval(() => {
       const { name } = current.current
-      const playing = name === 'home' || name === 'age' || name === 'game' || name === 'reward' || name === 'stickers'
+      const playing = name === 'home' || name === 'grade' || name === 'game' || name === 'reward' || name === 'stickers' || name === 'pet'
       if (!playing || document.hidden || Date.now() - lastTouch.current > IDLE_MS) return
       trackUsage(TICK_SECONDS)
       // 不打断正在玩的一关，也让孩子看完新贴纸
-      if (name === 'home' || name === 'age' || name === 'stickers') {
+      if (name === 'home' || name === 'grade' || name === 'stickers' || name === 'pet') {
         const next = orRest(current.current)
         if (next !== current.current) setScreen(next)
       }
@@ -80,23 +87,25 @@ export function App() {
     case 'start':
       return <StartScreen onStart={home} onInstall={() => setScreen({ name: 'install', back: 'start' })} />
     case 'home':
-      return <HomeScreen onAge={openAge} onStickers={() => go({ name: 'stickers' })} onParent={() => setScreen({ name: 'parent' })} />
-    case 'age':
-      return <AgeScreen age={screen.age} onPlay={play} onHome={home} />
+      return <HomeScreen onStage={openStage} onStickers={() => go({ name: 'stickers' })} onPet={() => go({ name: 'pet' })} onParent={() => setScreen({ name: 'parent' })} />
+    case 'grade':
+      return <GradeScreen grade={screen.grade} onGrade={openGrade} onPlay={play} onHome={home} />
+    case 'pet':
+      return <PetScreen onHome={home} />
     case 'stickers':
       return <StickersScreen onHome={home} />
     case 'game':
       return (
         <GameScreen
-          key={screen.run} id={screen.id} onExit={() => openAge(ageOf(screen.id))}
-          onFinish={(sticker) => setScreen({ name: 'reward', id: screen.id, sticker })}
+          key={screen.run} id={screen.id} onExit={() => openGrade(gradeOf(screen.id))}
+          onFinish={(reward) => setScreen({ name: 'reward', id: screen.id, reward })}
         />
       )
     case 'reward':
       return (
         <RewardScreen
-          stickerId={screen.sticker} onAgain={() => play(screen.id)} onHome={() => openAge(ageOf(screen.id))}
-          onStickers={() => go({ name: 'stickers' })}
+          reward={screen.reward} onAgain={() => play(screen.id)} onHome={() => openGrade(gradeOf(screen.id))}
+          onStickers={() => go({ name: 'stickers' })} onPet={() => go({ name: 'pet' })}
         />
       )
     case 'rest':

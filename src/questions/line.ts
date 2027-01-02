@@ -22,7 +22,7 @@ const TRAINS: Record<Level, [number, number][]> = {
 }
 const carsOf = ([start, step]: [number, number]) => Array.from({ length: CARS }, (_, i) => start + i * step)
 
-/** 6 岁 数字火车：顺着数 → 倒着数 → 20 以内 → 两个、五个、十个地数 */
+/** 大班 数字火车：顺着数 → 倒着数 → 20 以内 → 两个、五个、十个地数 */
 export function makeLine(level: Level): PickQuestion {
   const train = pick(TRAINS[level])
   const cars = carsOf(train)

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import type { GameId } from '../lib/state'
+import type { GameId, PreschoolId, PrimaryId } from '../lib/state'
+import { primaryGames } from '../primary'
 import { Awning, Cloud, Star } from './Park'
 import { C } from './palette'
 
@@ -20,7 +21,7 @@ const Letter = ({ x, y, fill, ink = '#fff', children }: { x: number; y: number; 
 const Triangle = ({ x, y }: { x: number; y: number }) => <path d={`M${x} ${y - 11}l12 21h-24z`} fill={C.green} stroke={C.green} strokeWidth="5" strokeLinejoin="round" />
 
 /** 每个游戏在小摊上摆的玩具，都画在 180×140 的范围里 */
-const ART: Record<GameId, ReactNode> = {
+const ART: Record<PreschoolId, ReactNode> = {
   count: <>
     <path d="M44 60a46 50 0 0 1 92 0" stroke={C.trunk} strokeWidth="9" fill="none" />
     <Apple x={60} y={56} s={0.52} /><Apple x={118} y={54} s={0.52} /><Apple x={90} y={44} s={0.56} />
@@ -163,7 +164,31 @@ const ART: Record<GameId, ReactNode> = {
   </>,
 }
 
-export const Toy = ({ id }: { id: GameId }) => <svg className="toy" viewBox="0 0 180 140" aria-hidden="true">{ART[id]}</svg>
+const ICONS = Object.fromEntries(primaryGames.map(({ id, game }) => [id, game.icon])) as Record<PrimaryId, string>
+/** 小学的玩具：每科两种道具，上面写着这个游戏的代表字 */
+const PROPS: Record<string, { art: ReactNode; x: number; y: number; w: number; size: number; ink: string }> = {
+  'math-1': { x: 90, y: 62, w: 118, size: 50, ink: '#fff', art: <><path d="M44 100l-14 36M136 100l14 36" stroke={C.woodDeep} strokeWidth="10" strokeLinecap="round" /><rect x="12" y="10" width="156" height="102" rx="12" fill={C.wood} /><rect x="22" y="20" width="136" height="82" rx="6" fill={C.greenDeep} /><rect x="110" y="104" width="34" height="9" rx="4" fill="#fff" /></> },
+  'math-2': { x: 94, y: 74, w: 92, size: 48, ink: C.ink, art: <><rect x="32" y="12" width="124" height="122" rx="14" fill={C.yellowDeep} /><rect x="32" y="6" width="124" height="120" rx="14" fill={C.yellow} /><rect x="46" y="20" width="98" height="92" rx="8" fill="#fff" />{[24, 48, 72, 96].map((y) => <circle key={y} cx="34" cy={y + 6} r="6" fill={C.ink} />)}</> },
+  'logic-1': { x: 76, y: 60, w: 74, size: 42, ink: C.ink, art: <><path d="M114 98l38 34" stroke={C.redDeep} strokeWidth="18" strokeLinecap="round" /><circle cx="76" cy="62" r="54" fill={C.blueDeep} /><circle cx="76" cy="62" r="43" fill="#fff" /></> },
+  'logic-2': { x: 90, y: 56, w: 76, size: 42, ink: C.ink, art: <><path d="M90 4a52 52 0 0 1 28 96v10H62v-10A52 52 0 0 1 90 4z" fill={C.yellow} /><rect x="64" y="110" width="52" height="10" rx="5" fill={C.ink} /><rect x="70" y="124" width="40" height="10" rx="5" fill={C.ink} /><path d="M22 30L10 22M158 30l12-8M18 70H4M162 70h14" stroke={C.yellowDeep} strokeWidth="7" strokeLinecap="round" /></> },
+  'chinese-1': { x: 96, y: 64, w: 86, size: 50, ink: '#fff', art: <><rect x="36" y="14" width="116" height="122" rx="12" fill={C.redDeep} /><path d="M46 112h102v16H46z" fill="#fff" /><rect x="36" y="6" width="116" height="110" rx="12" fill={C.red} /><rect x="36" y="6" width="16" height="110" rx="8" fill={C.redDeep} /></> },
+  'chinese-2': { x: 90, y: 70, w: 108, size: 46, ink: C.ink, art: <><rect x="24" y="24" width="132" height="92" fill={C.path} />{[14, 146].map((x) => <g key={x}><rect x={x} y="12" width="20" height="116" rx="8" fill={C.woodDeep} /><circle cx={x + 10} cy="10" r="7" fill={C.red} /><circle cx={x + 10} cy="130" r="7" fill={C.red} /></g>)}</> },
+  'english-1': { x: 90, y: 60, w: 118, size: 46, ink: '#fff', art: <><rect x="32" y="26" width="140" height="92" rx="14" fill={C.greenDeep} transform="rotate(6 102 72)" /><rect x="14" y="14" width="150" height="92" rx="14" fill={C.green} /></> },
+  'english-3': { x: 90, y: 70, w: 1, size: 1, ink: C.ink, art: <><path d="M36 84V70a54 54 0 0 1 108 0v14" stroke={C.ink} strokeWidth="13" strokeLinecap="round" fill="none" /><rect x="20" y="74" width="36" height="54" rx="15" fill={C.red} /><rect x="124" y="74" width="36" height="54" rx="15" fill={C.red} /><path d="M82 112V76l30-8v34" stroke={C.green} strokeWidth="8" strokeLinejoin="round" fill="none" /><circle cx="74" cy="112" r="11" fill={C.green} /><circle cx="104" cy="103" r="11" fill={C.green} /></> },
+  'english-4': { x: 52, y: 50, w: 54, size: 34, ink: '#fff', art: <><path d="M76 50C112 50 72 96 106 96" stroke={C.ink} strokeWidth="7" strokeDasharray="2 13" strokeLinecap="round" fill="none" /><rect x="16" y="18" width="72" height="62" rx="12" fill={C.blue} /><rect x="94" y="64" width="72" height="62" rx="12" fill={C.yellow} /><Star x={130} y={97} r={19} fill="#fff" /></> },
+  'english-5': { x: 90, y: 30, w: 1, size: 1, ink: '#fff', art: <><Letter x={4} y={66} fill={C.red}>a</Letter><Letter x={61} y={66} fill={C.yellow} ink={C.ink}>b</Letter><Letter x={118} y={66} fill={C.blue}>c</Letter><g transform="rotate(-8 90 32)"><Letter x={61} y={4} fill={C.green}>d</Letter></g></> },
+  'english-6': { x: 48, y: 60, w: 50, size: 30, ink: C.ink, art: <><path d="M90 26C66 10 34 10 10 20v96c24-8 56-8 80 8c24-16 56-16 80-8V20C146 10 114 10 90 26z" fill={C.blueDeep} /><path d="M86 32C66 20 40 20 20 27v78c20-5 46-4 66 7z" fill="#fff" /><path d="M94 32c20-12 46-12 66-5v78c-20-5-46-4-66 7z" fill="#fff" /><path d="M106 46q22-8 42-4M106 64q22-8 42-4M106 82q22-8 42-4" stroke={C.green} strokeWidth="6" strokeLinecap="round" fill="none" /></> },
+  'english-2': { x: 90, y: 56, w: 120, size: 44, ink: '#fff', art: <path d="M32 10h116q18 0 18 18v56q0 18-18 18H82l-30 30v-30H32q-18 0-18-18V28q0-18 18-18z" fill={C.blue} /> },
+}
+function PrimaryToy({ id }: { id: PrimaryId }) {
+  const text = ICONS[id]
+  const p = PROPS[id.slice(3)]
+  const wide = [...text].reduce((n, c) => n + (/[\u4e00-\u9fff]/.test(c) ? 1 : 0.58), 0)
+  const size = Math.min(p.size, p.w / wide)
+  return <>{p.art}<text x={p.x} y={p.y + size * 0.36} textAnchor="middle" fontSize={size} fill={p.ink}>{text}</text></>
+}
+
+export const Toy = ({ id }: { id: GameId }) => <svg className="toy" viewBox="0 0 180 140" aria-hidden="true">{id in ART ? ART[id as PreschoolId] : <PrimaryToy id={id as PrimaryId} />}</svg>
 
 /** 小摊的棚子，颜色由科目决定 */
 export const StallRoof = () => (

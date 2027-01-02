@@ -94,14 +94,31 @@ const Horse = ({ body, saddle, ...p }: At & { body: string; saddle: string }) =>
   </g>
 )
 
-const AgeBadge = ({ cy, fill, children }: { cy: number; fill: string; children: number }) => (
+const Badge = ({ cy, fill, children }: { cy: number; fill: string; children: ReactNode }) => (
   <>
     <circle cx="170" cy={cy} r="62" fill="#fff" /><circle cx="170" cy={cy} r="51" fill={fill} />
-    <text x="170" y={cy + 32} textAnchor="middle" fontSize="92" fill="#fff">{children}</text>
+    <g transform={`translate(170 ${cy})`}>{children}</g>
   </>
 )
 
-/** 5 岁：旋转木马 */
+/** 积木 */
+const Blocks = () => (
+  <>
+    <rect x="-33" y="2" width="31" height="29" rx="5" fill={C.yellow} /><rect x="2" y="2" width="31" height="29" rx="5" fill="#fff" />
+    <path d="M0-34l17 30h-34z" fill={C.sky} stroke={C.sky} strokeWidth="6" strokeLinejoin="round" />
+  </>
+)
+
+/** 书包 */
+const Schoolbag = () => (
+  <>
+    <path d="M-12-24v-6q0-8 12-8t12 8v6" stroke="#fff" strokeWidth="7" fill="none" />
+    <rect x="-29" y="-25" width="58" height="58" rx="15" fill={C.yellow} /><path d="M-29-3V-10q0-15 15-15h28q15 0 15 15v7q-29 14-58 0z" fill={C.red} />
+    <rect x="-17" y="11" width="34" height="16" rx="5" fill="#fff" /><rect x="-5" y="-3" width="10" height="12" rx="3" fill={C.ink} />
+  </>
+)
+
+/** 学前教育：旋转木马 */
 export const Carousel = () => (
   <svg viewBox="0 0 340 392" aria-hidden="true">
     <ellipse cx="170" cy="372" rx="168" ry="19" fill={C.greenDeep} opacity=".35" />
@@ -115,13 +132,13 @@ export const Carousel = () => (
     <g transform="translate(6 136)"><Awning w={328} h={24} stripes={10} fill={C.redDeep} /></g>
     <path d="M10 334h320l-12 34H22z" fill={C.blue} stroke={C.blue} strokeWidth="8" strokeLinejoin="round" />
     {[52, 111, 170, 229, 288].map((x) => <circle key={x} cx={x} cy="351" r="8" fill={C.yellow} />)}
-    <AgeBadge cy={240} fill={C.red}>{5}</AgeBadge>
+    <Badge cy={240} fill={C.red}><Blocks /></Badge>
   </svg>
 )
 
 const CABINS = [C.red, C.yellow, C.blue, '#fff', C.red, C.yellow, C.blue, '#fff']
 
-/** 6 岁：摩天轮。轮子转的时候，座舱自己反着转，始终朝上 */
+/** 小学：摩天轮。轮子转的时候，座舱自己反着转，始终朝上 */
 export const FerrisWheel = () => (
   <svg viewBox="0 0 340 392" aria-hidden="true">
     <ellipse cx="170" cy="372" rx="150" ry="19" fill={C.greenDeep} opacity=".35" />
@@ -145,6 +162,6 @@ export const FerrisWheel = () => (
       })}
     </g>
     <rect x="44" y="350" width="252" height="26" rx="10" fill={C.yellow} />
-    <AgeBadge cy={178} fill={C.blue}>{6}</AgeBadge>
+    <Badge cy={178} fill={C.blue}><Schoolbag /></Badge>
   </svg>
 )

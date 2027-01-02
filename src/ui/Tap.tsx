@@ -12,6 +12,8 @@ interface Props {
   className?: string
   style?: CSSProperties
   disabled?: boolean
+  /** 一组牌子里，现在选中的是不是这一个 */
+  current?: boolean
   children?: ReactNode
 }
 
@@ -19,7 +21,7 @@ interface Props {
  * 给孩子用的按钮。每根手指单独处理，手掌搭在屏幕上时另一只手仍能点；
  * 手指滑动一点也算点中。
  */
-export function Tap({ label, onTap, className = '', style, disabled, children }: Props) {
+export function Tap({ label, onTap, className = '', style, disabled, current, children }: Props) {
   const finger = useRef<number | null>(null)
   const [pressed, setPressed] = useState(false)
   const release = () => { finger.current = null; setPressed(false) }
@@ -28,6 +30,7 @@ export function Tap({ label, onTap, className = '', style, disabled, children }:
     <button
       type="button"
       aria-label={label}
+      aria-current={current || undefined}
       className={`tap ${pressed ? 'is-pressed' : ''} ${className}`}
       style={style}
       disabled={disabled}

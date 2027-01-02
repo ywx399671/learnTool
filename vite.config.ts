@@ -17,7 +17,7 @@ export default defineConfig({
       manifest: {
         name: 'JOJO乐园',
         short_name: 'JOJO乐园',
-        description: '5–6 岁学前互动小游戏',
+        description: '学前教育和小学互动小游戏',
         lang: 'zh-CN',
         display: 'standalone',
         orientation: 'any',

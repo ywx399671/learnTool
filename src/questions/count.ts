@@ -25,7 +25,7 @@ function numberChoices(answer: number, howMany: number, max: number) {
   return Array.from({ length: howMany }, (_, i) => start + i)
 }
 
-/** 5 岁 数一数：从 3 个数到 10 个，最后一级散开摆 */
+/** 中班 数一数：从 3 个数到 10 个，最后一级散开摆 */
 export function makeCount(level: Level): CountQuestion {
   const answer = level === 1 ? randInt(3, 6) : level === 2 ? randInt(4, 8) : randInt(5, 10)
   const jitter = level === 4
@@ -35,7 +35,7 @@ export function makeCount(level: Level): CountQuestion {
   return { kind: 'count', item: pick(items), total: answer, part: 0, answer, choices, jitter }
 }
 
-/** 6 岁 加减法：先 5 以内，再到 10 以内 */
+/** 大班 加减法：先 5 以内，再到 10 以内 */
 export function makeSum(level: Level): CountQuestion {
   const max = level === 1 ? 5 : level === 2 ? 7 : 10
   const total = randInt(level === 4 ? 6 : 3, max)

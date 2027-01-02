@@ -62,7 +62,7 @@ const LEVELS: Record<Level, { cols: number; rows: number; trees: number; steps: 
   4: { cols: 5, rows: 4, trees: 4, steps: [5, 7], key: true },
 }
 
-/** 6 岁 箭头指路：先想好每一步，再让 JOJO 按箭头走，就是最简单的编程 */
+/** 大班 箭头指路：先想好每一步，再让 JOJO 按箭头走，就是最简单的编程 */
 export function makePath(level: Level): PathQuestion {
   const { cols, rows, trees: count, steps, key: needsKey } = LEVELS[level]
   for (;;) {

@@ -1,6 +1,6 @@
 // 从完整字体里只留下应用用到的字，生成 src/fonts：node tools/fonts/make.mjs <放原始字体的文件夹>
-// 文件夹里要有 ZCOOLKuaiLe.ttf、Baloo2.ttf、WenKaiGB.ttf，下载地址见 README
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+// 文件夹里放 ZCOOLKuaiLe.ttf、Baloo2.ttf、WenKaiGB.ttf，下载地址见 README；只放要重做的也行，其余保持不变
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import subsetFont from 'subset-font'
 
@@ -13,7 +13,10 @@ const read = (f) => readFileSync(new URL(f.replaceAll('\\', '/'), src), 'utf8')
 const unique = (text) => [...new Set(text)].filter((c) => c > ' ').sort().join('')
 
 const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('')
-const all = unique(files.map(read).join(''))
+// 小学的题目用系统字体，标题字体只要游戏名和图标上的字
+const isQuiz = (f) => /^primary[\\/]/.test(f)
+const labels = files.filter(isQuiz).flatMap((f) => [...read(f).matchAll(/(?:name|icon): '([^']+)'/g)].map((m) => m[1]))
+const all = unique([...files.filter((f) => !isQuiz(f)).map(read), ...labels].join(''))
 const chinese = [...all].filter((c) => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef·—…“”‘’]/.test(c)).join('')
 // 楷体只用在古诗、认字和词语上
 const kai = [...unique(files.filter((f) => /data[\\/](poems|hanzi|words|magic)\.json$/.test(f)).map(read).join('') + '，。？！：、·山')].filter((c) => chinese.includes(c)).join('')
@@ -43,13 +46,14 @@ function charsIn(font) {
   return has
 }
 
-const coverage = {}
+const coverage = JSON.parse(read('fonts/coverage.json'))
 const jobs = [
   ['kuaile', 'ZCOOLKuaiLe.ttf', chinese, {}],
   ['baloo', 'Baloo2.ttf', ascii + '×−·', { variationAxes: { wght: 800 } }],
   ['kai', 'WenKaiGB.ttf', ascii + kai, {}],
 ]
 for (const [name, file, text, options] of jobs) {
+  if (!existsSync(join(from, file))) { console.log(`没有 ${file}，${name} 保持不变`); continue }
   const font = readFileSync(join(from, file))
   const has = charsIn(font)
   coverage[name] = [...text].filter((c) => has.has(c.codePointAt(0))).join('')

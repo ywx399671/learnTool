@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { sfx } from '../lib/sfx'
 import { canSpeak, onVoicesChanged, say, stopSpeaking } from '../lib/speech'
 import type { GameId } from '../lib/state'
-import { completeRound, getState, recordAnswer } from '../lib/store'
+import { completeRound, getState, recordAnswer, type Reward } from '../lib/store'
 import { Bird, type Mood } from '../ui/Bird'
 import { HomeIcon, PlayIcon, SoundIcon } from '../ui/icons'
 import { Booth, Meadow } from '../ui/Scene'
@@ -17,7 +17,7 @@ const QUESTIONS_PER_ROUND = 5
 interface Props {
   id: GameId
   onExit: () => void
-  onFinish: (stickerId: string) => void
+  onFinish: (reward: Reward) => void
 }
 
 export function GameScreen({ id, onExit, onFinish }: Props) {
@@ -41,6 +41,7 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
   const [replay, setReplay] = useState(0)
   const [voiceOk, setVoiceOk] = useState(canSpeak)
   const wrongs = useRef(0)
+  const misses = useRef(0)
   const answered = useRef(false)
   const alive = useRef(true)
 
@@ -65,9 +66,10 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
     setMood('happy')
     sfx.right()
     if (!game.isPractice?.(q)) recordAnswer(id, wrongs.current === 0)
+    if (wrongs.current > 0) misses.current += 1
     await Promise.all([say(game.praise(q)), new Promise((r) => setTimeout(r, 1400))])
     if (!alive.current) return
-    if (index + 1 === QUESTIONS_PER_ROUND) return onFinish(completeRound(id))
+    if (index + 1 === QUESTIONS_PER_ROUND) return onFinish(completeRound(id, misses.current))
     answered.current = false
     wrongs.current = 0
     setIndex(index + 1)
@@ -110,7 +112,7 @@ export function GameScreen({ id, onExit, onFinish }: Props) {
           <span className="bird-sound"><SoundIcon /></span>
         </Tap>
       </header>
-      {!voiceOk && <p className="caption">{plainText(game.prompt(q))}</p>}
+      {!voiceOk && !game.showsText && <p className="caption">{plainText(game.prompt(q))}</p>}
       <section className="board">
         <Board key={index} q={q} phase={phase} onRight={onRight} onWrong={onWrong} replay={replay} />
       </section>

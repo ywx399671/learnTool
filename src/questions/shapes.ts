@@ -19,7 +19,7 @@ function twoColors(): ColorDef[] {
 
 export const fits = (piece: Piece, bin: Bin) => bin.color.id === piece.color.id && bin.shape.id === piece.shape.id
 
-/** 5 岁 形状颜色：颜色和形状都要对得上，盒子和图形逐级变多 */
+/** 中班 形状颜色：颜色和形状都要对得上，盒子和图形逐级变多 */
 export function makeShapes(level: Level): ShapesQuestion {
   const colors = twoColors()
   const shapes = sample(data.shapes, 2)

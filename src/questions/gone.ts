@@ -19,7 +19,7 @@ const RIGHT = '答对啦，真棒！'
 export const gonePraise = (q: GoneQuestion) => `${RIGHT}|原来是${q.answer.word}不见了。`
 export const goneReveal = (q: GoneQuestion) => `${q.answer.word}在这里，点一点${q.answer.word}。`
 
-/** 5 岁 谁不见了：记住 3 到 6 样东西，少了一样，找出是哪一样 */
+/** 中班 谁不见了：记住 3 到 6 样东西，少了一样，找出是哪一样 */
 export function makeGone(level: Level): GoneQuestion {
   const set = sample(words, level + 2 + 3)
   const shown = set.slice(0, level + 2)

@@ -20,7 +20,7 @@ const LIT = '亮起来的就是它，点一点。'
 const where = (en: string) => `Where is the ${en}?`
 const itIs = (w: EnglishWord) => `It is ${w.one}!`
 
-/** 5 岁 英语单词 */
+/** 中班 英语单词 */
 export function makeWords(level: Level): PickQuestion {
   const answer = pick(WORDS)
   const same = WORDS.filter((w) => w !== answer && w.group === answer.group)
@@ -54,7 +54,7 @@ const numberChoices = (answer: number, size: number, max: number) => {
   return Array.from({ length: size }, (_, i) => start + i)
 }
 
-/** 5 岁 颜色和数字 */
+/** 中班 颜色和数字 */
 export function makeColors(level: Level): PickQuestion {
   if (level === 1) {
     const list = colorsFor(3)
@@ -107,7 +107,7 @@ const isFor = (w: EnglishWord) => `${w.en[0].toUpperCase()} is for ${w.en}!`
 const SMALL = '找一找，它的小写字母是哪一个？'
 const FIRST = '听一听，它的第一个字母是什么？'
 
-/** 6 岁 字母：大写 → 易混大写 → 大小写配对 → 单词的首字母 */
+/** 大班 字母：大写 → 易混大写 → 大小写配对 → 单词的首字母 */
 export function makeLetters(level: Level): PickQuestion {
   const target = level === 4 ? word(pick(data.phonics)) : undefined
   const answer = target ? target.en[0].toUpperCase() : pick(ALPHABET)
@@ -135,7 +135,7 @@ const like = (w: EnglishWord) => `I like ${w.many}.`
 const likeBoth = ([a, b]: string[]) => `I like ${word(a).many} and ${word(b).many}.`
 const isAt = (en: string, place: string) => `The ${en} is ${place} the table.`
 
-/** 6 岁 英语句子：I like… → and → on / under / next to / behind */
+/** 大班 英语句子：I like… → and → on / under / next to / behind */
 export function makeSentences(level: Level): PickQuestion {
   const build = (line: string, answer: string, choices: Omit<Choice, 'hint'>[]): PickQuestion => ({
     key: line, prompt: `${FIND}|${line}`, praise: `${RIGHT}|${line}`, reveal: `${LIT}|${line}`, answer,
@@ -166,7 +166,7 @@ const aThing = (en: string) => `It is a ${en}!`
 const SHAPE_COLORS = data.colors.filter((c) => data.shapeColors.includes(c.en))
 const BIG_SHAPES = ['circle', 'star']
 
-/** 5 岁 大小形状：大和小 → 形状 → 颜色加形状 → 大小、颜色、形状一起听 */
+/** 中班 大小形状：大和小 → 形状 → 颜色加形状 → 大小、颜色、形状一起听 */
 export function makeSizes(level: Level): PickQuestion {
   const build = (thing: string, done: string, answer: string, choices: Omit<Choice, 'hint'>[]): PickQuestion => ({
     key: thing, prompt: `${FIND}|${where(thing)}`, praise: `${RIGHT}|${aThing(done)}`, reveal: `${LIT}|${aThing(done)}`, answer,
@@ -211,7 +211,7 @@ const SPELL = {
 }
 const CONSONANTS = [...'bcdfghkmnprst']
 
-/** 6 岁 拼单词：补第一个字母 → 最后一个 → 中间的元音 → 从相似的词里认出来 */
+/** 大班 拼单词：补第一个字母 → 最后一个 → 中间的元音 → 从相似的词里认出来 */
 export function makeSpell(level: Level): PickQuestion {
   const how = (['first', 'last', 'middle', 'whole'] as const)[level - 1]
   const en = how === 'whole' ? pick(Object.keys(data.alike)) : pick(data.spell[how])

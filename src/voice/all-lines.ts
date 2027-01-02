@@ -61,6 +61,7 @@ export function allLines(): string[] {
   out.push(...oddLines(), ...bondLines(), ...matrixLines(), ...hanziLines(), ...englishLines(), ...poemLines(), ...sudokuLines())
   out.push(...compareLines(), ...goneLines(), ...storyLines(), ...lineLines(), ...pathLines(), ...magicLines())
 
-  for (const s of stickers) out.push(stickerName(s.name), stickerLine(s.name))
+  // later：还没录音的贴纸，先用系统语音念
+  for (const s of stickers) if (!s.later) out.push(stickerName(s.name), stickerLine(s.name))
   return [...new Set(out)]
 }

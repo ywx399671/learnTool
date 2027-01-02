@@ -1,5 +1,6 @@
 import { get, set } from 'idb-keyval'
 import { useSyncExternalStore } from 'react'
+import { choosePet, feedPet, foodFor, type PetId } from './pets'
 import {
   addUsage, applyAnswer, chooseSticker, initialState, normalize, REST_MS,
   type AppState, type GameId, type Level,
@@ -69,16 +70,26 @@ export function recordAnswer(id: GameId, firstTry: boolean) {
   update({ ...state, games: { ...state.games, [id]: progress } })
 }
 
-export function completeRound(id: GameId): string {
+export interface Reward { sticker: string; isNew: boolean; food: number }
+
+/** 一关做完：发贴纸和宠物的食物。misses 是这一关没有一次答对的题数 */
+export function completeRound(id: GameId, misses: number): Reward {
   const sticker = chooseSticker(state.stickers)
+  const isNew = !state.stickers[sticker]
+  const food = foodFor(misses, !isNew)
   const progress = state.games[id]
   update({
     ...state,
     games: { ...state.games, [id]: { ...progress, rounds: progress.rounds + 1 } },
-    stickers: { ...state.stickers, [sticker]: (state.stickers[sticker] ?? 0) + 1 },
+    // 重复的贴纸换成食物，不再累加
+    stickers: isNew ? { ...state.stickers, [sticker]: 1 } : state.stickers,
+    pets: { ...state.pets, food: state.pets.food + food },
   })
-  return sticker
+  return { sticker, isNew, food }
 }
+
+export const adoptPet = (id: PetId) => update({ ...state, pets: choosePet(state.pets, id) })
+export const feed = () => update({ ...state, pets: feedPet(state.pets) })
 
 export function changeSettings(patch: Partial<AppState['settings']>) {
   update({ ...state, settings: { ...state.settings, ...patch } })
@@ -97,7 +108,7 @@ export const endRest = () => update({ ...state, usage: { ...state.usage, session
 
 export const replaceState = (raw: unknown) => update(normalize(raw))
 
-/** 清空练习记录和贴纸，保留家长的设置 */
+/** 清空练习记录、贴纸和宠物，保留家长的设置 */
 export function resetProgress() {
   const { settings } = state
   update({ ...initialState(), settings })

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { sfx } from '../lib/sfx'
 import { say } from '../lib/speech'
-import type { Age } from '../lib/state'
 import {
   makePoemRound, ORDER_HINT, ORDER_LIT, ORDER_PRAISE, ORDER_PROMPT, poemAuthor, poemTitle, READ_DONE, type Poem, type PoemQuestion,
 } from '../questions/poem'
@@ -110,7 +109,8 @@ function PoemBoard(props: BoardProps<PoemQuestion>) {
   return <PickBoard {...props} q={q} />
 }
 
-const poemGame = (age: Age): GameDef<PoemQuestion> => ({
+/** 诗按难易分两组，存档里沿用 poem5、poem6 的名字 */
+const poemGame = (age: 5 | 6): GameDef<PoemQuestion> => ({
   id: age === 5 ? 'poem5' : 'poem6',
   name: age === 5 ? '学古诗' : '读古诗',
   backdrop: 'meadow',

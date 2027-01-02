@@ -24,6 +24,9 @@ export const EraseIcon = () => (
 export const BookIcon = () => (
   <svg {...box}><path {...line} strokeWidth={4} d="M24 12C18 8 11 8 6 10v28c5-2 12-2 18 2 6-4 13-4 18-2V10c-5-2-12-2-18 2zv28" /></svg>
 )
+export const PawIcon = () => (
+  <svg {...box}><path d="M24 23c7 0 12 7 12 12 0 7-7 5-12 5s-12 2-12-5c0-5 5-12 12-12z" fill="currentColor" /><g fill="currentColor"><ellipse cx="9" cy="22" rx="4.500" ry="6" /><ellipse cx="18" cy="12" rx="4.500" ry="6.500" /><ellipse cx="30" cy="12" rx="4.500" ry="6.500" /><ellipse cx="39" cy="22" rx="4.500" ry="6" /></g></svg>
+)
 export const GearIcon = () => (
   <svg {...box}><circle {...line} cx="24" cy="24" r="7" /><path {...line} d="M24 6v6M24 36v6M6 24h6M36 24h6M11.300 11.300l4.200 4.200M32.500 32.500l4.200 4.200M11.300 36.700l4.200-4.200M32.500 15.500l4.200-4.200" /></svg>
 )

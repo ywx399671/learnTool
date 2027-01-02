@@ -1,12 +1,24 @@
 import stickerList from '../data/stickers.json'
+import { freshPets, FULL, PET_IDS, type PetState } from './pets'
 
-export const GAME_IDS = [
+const PRESCHOOL_IDS = [
   'count', 'shapes', 'pattern', 'odd', 'listen', 'poem5', 'words', 'colors',
   'sum', 'bond', 'sudoku', 'matrix', 'hanzi', 'poem6', 'letters', 'sentences',
   'compare', 'gone', 'story', 'sizes', 'line', 'path', 'magic', 'spell',
 ] as const
-export type GameId = (typeof GAME_IDS)[number]
-export type Age = 5 | 6
+export const PRIMARY_GRADES = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'] as const
+const SUBJECTS = ['math', 'logic', 'chinese', 'english'] as const
+export type PrimaryGradeId = (typeof PRIMARY_GRADES)[number]
+export type PreschoolId = (typeof PRESCHOOL_IDS)[number]
+export type PrimaryId = `${PrimaryGradeId}-${(typeof SUBJECTS)[number]}-${1 | 2}` | `${PrimaryGradeId}-english-${3 | 4 | 5 | 6}`
+export type GameId = PreschoolId | PrimaryId
+export const GAME_IDS: GameId[] = [
+  ...PRESCHOOL_IDS,
+  ...PRIMARY_GRADES.flatMap((g) => [
+    ...SUBJECTS.flatMap((s) => ([1, 2] as const).map((n) => `${g}-${s}-${n}` as const)),
+    ...([3, 4, 5, 6] as const).map((n) => `${g}-english-${n}` as const),
+  ]),
+]
 export type Level = 1 | 2 | 3 | 4
 
 export const SESSION_OPTIONS = [10, 15, 20, 30, 0] as const // 0 = 不提醒
@@ -32,6 +44,7 @@ export interface AppState {
   }
   games: Record<GameId, GameProgress>
   stickers: Record<string, number>
+  pets: PetState
   usage: {
     days: Record<string, number>
     sessionSeconds: number
@@ -50,6 +63,7 @@ export function initialState(): AppState {
     settings: { autoLevel: true, sessionMinutes: 15, voice: true, sfx: true },
     games: Object.fromEntries(GAME_IDS.map((id) => [id, freshProgress()])) as Record<GameId, GameProgress>,
     stickers: {},
+    pets: freshPets(),
     usage: { days: {}, sessionSeconds: 0, lastActiveAt: 0, restUntil: 0 },
   }
 }
@@ -151,6 +165,10 @@ export function normalize(raw: unknown): AppState {
   }
   const stickers = obj(r.stickers)
   for (const { id } of stickerList) if (count(stickers[id])) base.stickers[id] = count(stickers[id])
+  const pets = obj(r.pets), fed = obj(pets.fed)
+  base.pets.food = count(pets.food)
+  for (const id of PET_IDS) if (typeof fed[id] === 'number') base.pets.fed[id] = Math.min(count(fed[id]), FULL)
+  base.pets.current = PET_IDS.find((id) => id === pets.current && base.pets.fed[id] !== undefined) ?? null
   const u = obj(r.usage)
   for (const [k, v] of Object.entries(obj(u.days))) if (DAY_KEY.test(k) && count(v)) base.usage.days[k] = count(v)
   base.usage.sessionSeconds = count(u.sessionSeconds)

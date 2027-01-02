@@ -38,5 +38,7 @@ export interface GameDef<Q> {
   readsItself?: (q: Q) => boolean
   /** 只是学习、不算成绩的题 */
   isPractice?: (q: Q) => boolean
+  /** 题目已经写在题板上，没有声音时不用再显示一遍 */
+  showsText?: boolean
   Board: ComponentType<BoardProps<Q>>
 }

@@ -83,7 +83,7 @@ function queue(): PickQuestion {
   }
 }
 
-/** 5 岁 比一比：两堆比多 → 三堆比多少 → 长短高矮大小 → 左右和第几 */
+/** 中班 比一比：两堆比多 → 三堆比多少 → 长短高矮大小 → 左右和第几 */
 export const makeCompare = (level: Level): PickQuestion => (level <= 2 ? heaps(level as 1 | 2) : level === 3 ? measures() : queue())
 
 export const compareLines = () => [

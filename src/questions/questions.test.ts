@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import english from '../data/english.json'
 import magic from '../data/magic.json'
 import poems from '../data/poems.json'
@@ -25,6 +25,9 @@ import { makePoemRound, poemsFor } from './poem'
 import { fits, makeShapes } from './shapes'
 import { makeStoryRound } from './story'
 import { countSolutions, makeSudoku } from './sudoku'
+
+// 每项都要反复出题，电脑忙的时候会超过默认的 5 秒
+vi.setConfig({ testTimeout: 20_000 })
 
 const LEVELS: Level[] = [1, 2, 3, 4]
 const many = (fn: () => void) => { for (let i = 0; i < 300; i++) fn() }
@@ -185,7 +188,7 @@ describe.each(LEVELS)('第 %i 级', (level) => {
 })
 
 describe('古诗', () => {
-  it('两个年龄各 10 首，每首 4 句，图片齐全', () => {
+  it('中班、大班各 10 首，每首 4 句，图片齐全', () => {
     expect(poemsFor(5)).toHaveLength(10)
     expect(poemsFor(6)).toHaveLength(10)
     for (const p of poems) {

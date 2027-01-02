@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import goals from '../data/goals.json'
-import { AGES, COURSES, GAMES } from '../games'
+import { GAMES, GOALS, GRADES, STAGES, type GradeId } from '../games'
 import { installUpdate, IS_SINGLE_FILE, usePwaStatus } from '../lib/pwa'
 import { unlockAudio } from '../lib/audio'
 import { sfx } from '../lib/sfx'
@@ -70,6 +69,12 @@ export function ParentScreen({ onBack, onInstall }: { onBack: () => void; onInst
   }, [])
 
   const { settings, games, usage } = state
+  // 先看做题最多的年级
+  const [gradeId, setGradeId] = useState<GradeId>(() => {
+    const done = (g: (typeof GRADES)[number]) => g.subjects.flatMap((s) => s.games).reduce((n, id) => n + games[id].questions, 0)
+    return GRADES.reduce((best, g) => (done(g) > done(best) ? g : best)).id
+  })
+  const grade = GRADES.find((g) => g.id === gradeId)!
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date()
     d.setDate(d.getDate() - i)
@@ -100,15 +105,21 @@ export function ParentScreen({ onBack, onInstall }: { onBack: () => void; onInst
 
       <section className="panel">
         <h2>练习情况</h2>
+        <label className="row">
+          <span>看哪个年级</span>
+          <select value={gradeId} onChange={(e) => setGradeId(e.target.value as GradeId)}>
+            {STAGES.map((s) => <optgroup key={s.id} label={s.name}>{s.grades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</optgroup>)}
+          </select>
+        </label>
         <p>今天玩了 {minutes(week[0])} 分钟，近 7 天共 {minutes(week.reduce((a, b) => a + b, 0))} 分钟。</p>
         <table>
           <thead><tr><th>游戏</th><th>完成关数</th><th>做过的题</th><th>一次答对</th><th>当前难度</th></tr></thead>
           <tbody>
-            {AGES.flatMap((age) => COURSES[age].flatMap((subject) => subject.games.map((id) => {
+            {grade.subjects.flatMap((subject) => subject.games.map((id) => {
               const g = games[id]
               return (
                 <tr key={id}>
-                  <th scope="row">{GAMES[id].name}<small>{age} 岁 · {subject.name}</small></th>
+                  <th scope="row">{GAMES[id].name}<small>{grade.name} · {subject.name}</small></th>
                   <td>{g.rounds}</td>
                   <td>{g.questions}</td>
                   <td>{g.questions ? `${Math.round((g.firstTry / g.questions) * 100)}%` : '还没玩'}</td>
@@ -121,20 +132,20 @@ export function ParentScreen({ onBack, onInstall }: { onBack: () => void; onInst
                   </td>
                 </tr>
               )
-            })))}
+            }))}
           </tbody>
         </table>
       </section>
 
       <section className="panel">
         <h2>每个游戏练什么</h2>
-        <p>屏幕上玩过的，平时再动手玩一玩，效果更好。点年龄展开。</p>
-        {AGES.map((age) => (
-          <details key={age} className="goals">
-            <summary>{age} 岁</summary>
+        <p>屏幕上玩过的，平时再动手玩一玩，效果更好。点班级展开。</p>
+        {GRADES.map((grade) => (
+          <details key={grade.id} className="goals">
+            <summary>{grade.name}</summary>
             <dl>
-              {COURSES[age].flatMap((subject) => subject.games.map((id) => (
-                <div key={id}><dt>{GAMES[id].name}<small>{subject.name}</small></dt><dd>{goals[id].skill}<small>平时这样玩：{goals[id].home}</small></dd></div>
+              {grade.subjects.flatMap((subject) => subject.games.map((id) => (
+                <div key={id}><dt>{GAMES[id].name}<small>{subject.name}</small></dt><dd>{GOALS[id].skill}<small>平时这样玩：{GOALS[id].home}</small></dd></div>
               )))}
             </dl>
           </details>
@@ -185,7 +196,7 @@ export function ParentScreen({ onBack, onInstall }: { onBack: () => void; onInst
             onChange={(e) => { void importBackup(e.target.files?.[0]); e.target.value = '' }} />
         </div>
         <div className="row">
-          <span>清空进度<small>删除练习记录和贴纸，保留设置，不能恢复</small></span>
+          <span>清空进度<small>删除练习记录、贴纸和宠物，保留设置，不能恢复</small></span>
           {confirmReset ? (
             <span className="buttons">
               <button type="button" className="button is-danger" onClick={() => { resetProgress(); setConfirmReset(false); setMessage('进度已清空。') }}>确定清空</button>

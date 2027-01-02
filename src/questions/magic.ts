@@ -58,7 +58,7 @@ function makeBuild(size: number): PickQuestion {
   }
 }
 
-/** 6 岁 汉字魔法：反义词 → 量词 → 两个字合成一个字 → 混着来 */
+/** 大班 汉字魔法：反义词 → 量词 → 两个字合成一个字 → 混着来 */
 export function makeMagic(level: Level): PickQuestion {
   if (level === 1) return makeOpposite(3)
   if (level === 2) return makeMeasure()
